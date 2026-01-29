@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: a01a46a838406dd44be8a3930a9fdbe3
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - tilemap: {instanceID: 0}
+  - wallTile: {fileID: 11400000, guid: 2e507704520468d40ace959987a57be3, type: 2}
+  - floorTile: {fileID: 11400000, guid: 454a875355b2960499411a95c47d2a3a, type: 2}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
