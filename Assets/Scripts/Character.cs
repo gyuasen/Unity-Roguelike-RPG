@@ -32,12 +32,23 @@ public class Character : MonoBehaviour
     public void Damage(int value)
     {
         hp -= value;
+        // --- ダメージ演出：赤くなって揺れる ---
+        SpriteRenderer sr = GetComponent<SpriteRenderer>();
+        Sequence seq = DOTween.Sequence();
+        seq.Append(sr.DOColor(Color.red, 0.1f));       // 赤くなる
+        seq.Join(transform.DOShakePosition(0.3f, 0.2f)); // 激しく揺れる
+        seq.Append(sr.DOColor(Color.white, 0.1f));     // 元に戻る
+
         Debug.Log($"{gameObject.name} は {value} のダメージを受けた！ 残りHP: {hp}");
+
         if (hp <= 0)
         {
             hp = 0;
-            // 死亡時の処理（とりあえず消す例）
-            gameObject.SetActive(false);
+            // --- 死亡演出：回転なしでフェードアウト気味に消える ---
+            transform.DOScale(Vector3.zero, 0.3f).OnComplete(() =>
+            {
+                gameObject.SetActive(false);
+            });
         }
     }
 }

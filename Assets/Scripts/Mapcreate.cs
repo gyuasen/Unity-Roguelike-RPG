@@ -4,126 +4,142 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 
 public class Mapcreate : MonoBehaviour
-
 {
     [Header("Tilemap Settings")]
     public Tilemap tilemap;
     public Tile wallTile;
-    public Tile floorTile;
+    public Tile stairTile;
+    public List<Tile> floorTileList = new List<Tile>();
 
     [Header("Map Config")]
-    public int mapWidth = 50;
-    public int mapHeight = 50;
-    public int numRooms = 10;
+    public int mapWidth = 20;
+    public int mapHeight = 20;
+    public int numRooms = 5;
     public int minRoomSize = 5;
     public int maxRoomSize = 10;
 
     [Header("References")]
     public CharacterSpawner characterSpawner;
-    public CameraAdjuster cameraAdjuster; // 追加
+    public CharactersManager charManager;
 
     public int[,] dungeonData;
-    // 外部からデータを読み取れるように public に変更
     private List<RectInt> rooms = new List<RectInt>();
     public List<Vector3Int> floorPositions = new List<Vector3Int>();
 
-    void Start()
-    {
-        GenerateDungeon();
-    }
+    private Tile currentFloorTile;
+    private int lastTileIndex = -1;
 
-    // 他のスクリプトから「ここは何のタイル？」と聞くための関数
+    void Start() { GenerateDungeon(); }
+
     public int GetTileAt(Vector3Int pos)
     {
         if (pos.x >= 0 && pos.x < mapWidth && pos.y >= 0 && pos.y < mapHeight)
-        {
             return dungeonData[pos.x, pos.y];
-        }
-        return -1; // 範囲外
+        return -1;
     }
-    void GenerateDungeon()
+
+    public void GenerateDungeon()
     {
+        foreach (var c in new List<Character>(charManager.characters)) { if (c != null) Destroy(c.gameObject); }
+        charManager.characters.Clear();
+
+        int floor = DungeonManager.Instance.currentFloor;
+
+        // 階層によるスケーリング
+        mapWidth = 20 + (floor * 2);
+        mapHeight = 20 + (floor * 2);
+
+        // 5n+1階のタイミングでタイルを再抽選（前回と違うもの）
+        if (floor == 1 || (floor - 1) % 5 == 0) currentFloorTile = PickRandomDifferentTile();
+
         dungeonData = new int[mapWidth, mapHeight];
         rooms.Clear();
         floorPositions.Clear();
 
-        // 1. 部屋の生成
+        if (floor % 5 == 0) GenerateBossRoom(); else GenerateNormalRooms();
+
+        RenderMap(currentFloorTile);
+        PlaceStairs();
+
+        int enemyCount = (floor % 5 == 0) ? 1 : 3 + (floor / 2);
+        characterSpawner.SpawnCharacter(floorPositions, enemyCount);
+
+        GameManager gm = Object.FindFirstObjectByType<GameManager>();
+        if (gm != null) gm.ResetPhaseForNextFloor();
+    }
+
+    private Tile PickRandomDifferentTile()
+    {
+        if (floorTileList.Count == 0) return null;
+        if (floorTileList.Count == 1) return floorTileList[0];
+        int nextIdx = lastTileIndex;
+        while (nextIdx == lastTileIndex) nextIdx = Random.Range(0, floorTileList.Count);
+        lastTileIndex = nextIdx;
+        return floorTileList[nextIdx];
+    }
+
+    void GenerateNormalRooms()
+    {
+        numRooms = 5 + (DungeonManager.Instance.currentFloor / 2);
         for (int i = 0; i < numRooms; i++)
         {
             int w = Random.Range(minRoomSize, maxRoomSize);
             int h = Random.Range(minRoomSize, maxRoomSize);
             int x = Random.Range(1, mapWidth - w - 1);
             int y = Random.Range(1, mapHeight - h - 1);
-
             RectInt newRoom = new RectInt(x, y, w, h);
             bool overlaps = false;
-            foreach (var r in rooms) { if (newRoom.Overlaps(r)) { overlaps = true; break; } }
-
+            foreach (var r in rooms) if (newRoom.Overlaps(r)) overlaps = true;
             if (!overlaps)
             {
                 rooms.Add(newRoom);
                 for (int rx = x; rx < x + w; rx++)
-                    for (int ry = y; ry < y + h; ry++)
-                        dungeonData[rx, ry] = 1; // 床
+                    for (int ry = y; ry < y + h; ry++) dungeonData[rx, ry] = 1;
             }
         }
-
-        // 2. 通路の生成 (部屋同士を繋ぐ)
-        for (int i = 0; i < rooms.Count - 1; i++)
-        {
-            CreateCorridor(rooms[i].center, rooms[i + 1].center);
-        }
-
-        // 3. タイルマップへの描画 (2D平面)
-        RenderMap();
-
-        // 4. キャラクターのスポーン
-        if (characterSpawner != null)
-        {
-            characterSpawner.SpawnCharacter(floorPositions);
-        }
-
-        /* 追加：カメラをマップにフィットさせる
-        if (cameraAdjuster != null)
-        {
-            cameraAdjuster.FitToMap(mapWidth, mapHeight);
-        }*/
+        for (int i = 0; i < rooms.Count - 1; i++) CreateCorridor(rooms[i].center, rooms[i + 1].center);
     }
 
-    void CreateCorridor(Vector2 center1, Vector2 center2)
+    void GenerateBossRoom()
     {
-        Vector2Int start = new Vector2Int((int)center1.x, (int)center1.y);
-        Vector2Int end = new Vector2Int((int)center2.x, (int)center2.y);
+        int m = 5;
+        for (int x = m; x < mapWidth - m; x++)
+            for (int y = m; y < mapHeight - m; y++) dungeonData[x, y] = 1;
+        rooms.Add(new RectInt(m, m, mapWidth - m * 2, mapHeight - m * 2));
+    }
 
-        Vector2Int current = start;
-        while (current != end)
+    void CreateCorridor(Vector2 c1, Vector2 c2)
+    {
+        Vector2Int cur = Vector2Int.RoundToInt(c1);
+        Vector2Int end = Vector2Int.RoundToInt(c2);
+        while (cur != end)
         {
-            if (current.x != end.x) current.x += (end.x > current.x) ? 1 : -1;
-            else if (current.y != end.y) current.y += (end.y > current.y) ? 1 : -1;
-
-            if (current.x >= 0 && current.x < mapWidth && current.y >= 0 && current.y < mapHeight)
-                dungeonData[current.x, current.y] = 1;
+            if (cur.x != end.x) cur.x += (end.x > cur.x) ? 1 : -1;
+            else if (cur.y != end.y) cur.y += (end.y > cur.y) ? 1 : -1; // current→curへのタイポ修正
+            for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++)
+                    if (cur.x + dx >= 0 && cur.x + dx < mapWidth && cur.y + dy >= 0 && cur.y + dy < mapHeight)
+                        dungeonData[cur.x + dx, cur.y + dy] = 1;
         }
     }
 
-    void RenderMap()
+    void RenderMap(Tile f)
     {
         tilemap.ClearAllTiles();
         for (int x = 0; x < mapWidth; x++)
         {
             for (int y = 0; y < mapHeight; y++)
             {
-                Vector3Int pos = new Vector3Int(x, y, 0); // Zは常に0
-                if (dungeonData[x, y] == 1)
-                {
-                    tilemap.SetTile(pos, floorTile);
-                    floorPositions.Add(pos);
-                }
-                else
-                {
-                    tilemap.SetTile(pos, wallTile);
-                }
+                Vector3Int p = new Vector3Int(x, y, 0);
+                if (dungeonData[x, y] == 1) { tilemap.SetTile(p, f); floorPositions.Add(p); }
+                else tilemap.SetTile(p, wallTile);
             }
         }
+    }
+
+    void PlaceStairs()
+    {
+        if (rooms.Count == 0) return;
+        Vector2Int sPos = Vector2Int.RoundToInt(rooms[rooms.Count - 1].center);
+        tilemap.SetTile(new Vector3Int(sPos.x, sPos.y, 0), stairTile);
     }
 }

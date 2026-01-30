@@ -13,19 +13,22 @@ public class CharacterSpawner : MonoBehaviour
     public CameraFollow cameraFollow; // カメラ追従用
 
     // ★メソッド名を GameManager から呼ばれている「SpawnCharacter」に合わせる
-    public void SpawnCharacter(List<Vector3Int> availablePositions)
+    public void SpawnCharacter(List<Vector3Int> availablePositions, int enemyCount)
     {
         if (availablePositions == null || availablePositions.Count == 0) return;
-
         List<Vector3Int> spawnablePoints = new List<Vector3Int>(availablePositions);
 
-        // 1. 味方を生成（戻り値で一人目を受け取る）
-        GameObject firstPlayer = SpawnFromList(playerPrefabs, spawnablePoints);
+        // 階層情報の取得（DungeonManagerから）
+        int floor = DungeonManager.Instance.currentFloor;
+        // 5n階なら敵の数は1体（ボス）、それ以外は引数のenemyCount
+        int spawnCount = (floor % 5 == 0) ? 1 : enemyCount;
 
-        // 2. 敵を生成
-        SpawnFromList(enemyPrefabs, spawnablePoints);
+        // 1. 味方生成（引数3つ目を 1 に固定）
+        GameObject firstPlayer = SpawnFromList(playerPrefabs, spawnablePoints, 1);
 
-        // ★一人目の味方にカメラを合わせる
+        // 2. 敵生成（階層に応じた数）
+        SpawnFromList(enemyPrefabs, spawnablePoints, spawnCount);
+
         if (firstPlayer != null && cameraFollow != null)
         {
             cameraFollow.target = firstPlayer.transform;
@@ -33,34 +36,38 @@ public class CharacterSpawner : MonoBehaviour
         }
     }
 
-    // 内部で使う生成ロジック（最初に生成したオブジェクトを返すように変更）
-    private GameObject SpawnFromList(List<GameObject> prefabs, List<Vector3Int> spawnablePoints)
+    private GameObject SpawnFromList(List<GameObject> prefabs, List<Vector3Int> points, int count)
     {
         if (prefabs == null || prefabs.Count == 0) return null;
 
-        var manager = Object.FindFirstObjectByType<CharactersManager>();
-        GameObject firstClone = null;
-
-        foreach (GameObject prefab in prefabs)
+        GameObject first = null;
+        // ループの条件を修正
+        for (int i = 0; i < count; i++)
         {
-            if (spawnablePoints.Count == 0 || prefab == null) break;
+            if (points.Count == 0) break;
 
-            int randomIndex = Random.Range(0, spawnablePoints.Count);
-            Vector3Int pos = spawnablePoints[randomIndex];
-            spawnablePoints.RemoveAt(randomIndex);
+            // ランダムな位置を選択
+            int randomIndex = Random.Range(0, points.Count);
+            Vector3Int p = points[randomIndex];
+            points.RemoveAt(randomIndex);
 
-            GameObject clone = Instantiate(prefab, new Vector3(pos.x + 0.5f, pos.y + 0.5f, 0), Quaternion.identity);
+            // リストからランダムにプレハブを選択
+            GameObject prefab = prefabs[Random.Range(0, prefabs.Count)];
+            if (prefab == null) continue;
 
-            // 最初の一人目を保持
-            if (firstClone == null) firstClone = clone;
+            GameObject clone = Instantiate(prefab, new Vector3(p.x + 0.5f, p.y + 0.5f, 0), Quaternion.identity);
+            if (first == null) first = clone;
 
-            Character charScript = clone.GetComponent<Character>();
-            if (charScript != null)
+            Character c = clone.GetComponent<Character>();
+            if (c != null)
             {
-                charScript.SetPosition(new Vector2Int(pos.x, pos.y));
-                if (manager != null) manager.RegisterCharacter(charScript);
+                c.SetPosition(new Vector2Int(p.x, p.y));
+                // 変数名をあなたのコードにある「charManager」または「manager」に合わせて修正
+                // 以前のコードで FindFirstObjectByType で取得していた manager を使用
+                var manager = Object.FindFirstObjectByType<CharactersManager>();
+                if (manager != null) manager.RegisterCharacter(c);
             }
         }
-        return firstClone;
+        return first;
     }
 }

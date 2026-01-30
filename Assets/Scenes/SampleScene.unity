@@ -248,7 +248,7 @@ Transform:
   m_GameObject: {fileID: 47789722}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.4, y: 0, z: 0}
+  m_LocalPosition: {x: -1.4, y: -15.4, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -475,7 +475,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 5
+  orthographic size: 10
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -700,14 +700,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   tilemap: {fileID: 1059591783}
   wallTile: {fileID: 11400000, guid: 43c8e3958e1f11b4da1252bb453afa48, type: 2}
-  floorTile: {fileID: 11400000, guid: 9d859771c8bad63439fad56576b3cbfd, type: 2}
+  stairTile: {fileID: 11400000, guid: 81e51cc1231a7d84ea7a243514d7041b, type: 2}
+  floorTileList:
+  - {fileID: 11400000, guid: 9d859771c8bad63439fad56576b3cbfd, type: 2}
+  - {fileID: 11400000, guid: 0e7f3a297bcf681469267f4d9d0cda7a, type: 2}
+  - {fileID: 11400000, guid: 3f915bbd2e9b18a4da39283349a8340c, type: 2}
+  - {fileID: 11400000, guid: 824c77196f305514b85e861b7fbf8980, type: 2}
   mapWidth: 50
   mapHeight: 50
   numRooms: 10
   minRoomSize: 5
   maxRoomSize: 10
   characterSpawner: {fileID: 1948511952}
-  cameraAdjuster: {fileID: 519420033}
+  charManager: {fileID: 742931402}
   floorPositions: []
 --- !u!483693784 &1059591782
 TilemapRenderer:
@@ -981,6 +986,52 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1207890664}
   m_CullTransparentMesh: 1
+--- !u!1 &1279533355
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1279533357}
+  - component: {fileID: 1279533356}
+  m_Layer: 0
+  m_Name: DungeonManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1279533356
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1279533355}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33b4c17c3936dbc4fb86bb8381a9617e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  currentFloor: 1
+  mapCreator: {fileID: 1059591781}
+--- !u!4 &1279533357
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1279533355}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 18.421164, y: 17.12948, z: 3.4993126}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1420109150
 GameObject:
   m_ObjectHideFlags: 0
@@ -1136,10 +1187,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d246a0241c4c1949bdd021e61f63ec1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  hp: 50
+  hp: 500
   at: 10
   positionInt: {x: 0, y: 0}
-  moveRange: 3
+  moveRange: 100
   isEnemy: 0
 --- !u!1 &1471574702
 GameObject:
@@ -1731,7 +1782,7 @@ Transform:
   m_GameObject: {fileID: 1974188677}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 234.06, y: 173.14265, z: 2.9260607}
+  m_LocalPosition: {x: 233.85, y: 157.6, z: 2.9260607}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1753,7 +1804,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6549059819384559234, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
       propertyPath: m_SortingOrder
-      value: 2
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 6858497370713905232, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1853,7 +1904,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3911594681248755290, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
       propertyPath: m_SortingOrder
-      value: 2
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 6600769500790041290, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
       propertyPath: m_Name
@@ -1881,3 +1932,4 @@ SceneRoots:
   - {fileID: 1529057512}
   - {fileID: 1640408403}
   - {fileID: 1974188678}
+  - {fileID: 1279533357}

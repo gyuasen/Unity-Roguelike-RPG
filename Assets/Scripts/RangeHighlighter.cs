@@ -17,6 +17,8 @@ public class RangeHighlighter : MonoBehaviour
 
     public HashSet<Vector2Int> ShowRange(Vector2Int startPos, int moveDistance)
     {
+        // ★もし mapData が空なら再取得する
+        if (mapData == null) mapData = Object.FindFirstObjectByType<Mapcreate>();
         ClearRange();
         lastReachableTiles = GetReachableTiles(startPos, moveDistance);
         // 【修正】型を判定せず、直接「青色」を指定してしまう
@@ -44,31 +46,37 @@ public class RangeHighlighter : MonoBehaviour
     {
         HashSet<Vector2Int> visited = new HashSet<Vector2Int>();
         Queue<(Vector2Int pos, int dist)> queue = new Queue<(Vector2Int, int)>();
+
         queue.Enqueue((start, 0));
         visited.Add(start);
+
         Vector2Int[] directions = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+
         while (queue.Count > 0)
         {
             var (current, dist) = queue.Dequeue();
+
+            // 設定された移動距離(range)を超えたらそれ以上先は調べない
             if (dist >= range) continue;
-            foreach (var dir in directions)
+
+            foreach (var dir in new Vector2Int[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
             {
                 Vector2Int next = current + dir;
-                // 1. マップの床(1)であること
-                // 2. まだ訪問していないこと
-                // 3. 【追加】そのマスに他のキャラがいないこと（目的地としてだけでなく、通過も不可にする場合
-                var occupant = Object.FindFirstObjectByType<CharactersManager>().GetCharacter(next);
-                if (occupant == null)
+                // 壁でなければ、キャラがいてもいなくても攻撃範囲に含める
+                if (mapData.GetTileAt(new Vector3Int(next.x, next.y, 0)) == 1)
                 {
-                    visited.Add(next);
-                    queue.Enqueue((next, dist + 1));
+                    if (!visited.Contains(next))
+                    {
+                        visited.Add(next);
+                        queue.Enqueue((next, dist + 1));
+                    }
                 }
             }
         }
         return visited;
     }
 
-public void ShowAttackRange(Vector2Int startPos, int range)
+    public void ShowAttackRange(Vector2Int startPos, int range)
     {
         ClearRange();
         // 攻撃範囲は壁を無視することが多いため、シンプルな距離計算でもOK
