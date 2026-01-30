@@ -24,8 +24,8 @@ public class PlayerStatus : MonoBehaviour
     [SerializeField] private float baseCritical = 0.05f;
     [SerializeField] private float baseEvasion = 0.03f;
 
-    [SerializeField] private int currentHP;
-    [SerializeField] private int currentMP;
+    [SerializeField, HideInInspector] private int currentHP;
+    [SerializeField, HideInInspector] private int currentMP;
     [SerializeField] private int attackBuff;
     private Coroutine attackBuffCoroutine;
 

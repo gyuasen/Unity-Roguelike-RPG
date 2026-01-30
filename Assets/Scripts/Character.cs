@@ -1,59 +1,94 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using DG.Tweening;
+
 public class Character : MonoBehaviour
 {
-    [SerializeField] int hp;
-    [SerializeField] int at;
+    [Header("Grid")]
+    [SerializeField] private Vector2Int positionInt;
 
-    [SerializeField] Vector2Int positionInt;
-    public int moveRange = 3; // キャラごとの移動力（インスペクターで設定）
-    public bool isEnemy; // インスペクターで敵プレハブはこれをONにする
+    [Header("Settings")]
+    public int moveRange = 3;
+    public bool isEnemy;
 
-    public Vector2Int position { get => positionInt; }
-    // 外部から座標を更新する
-    // ★従来の SetPosition (引数が Vector2Int 1つのもの)
+    [Header("Status")]
+    [SerializeField] private PlayerStatus status;
+
+    public Vector2Int position => positionInt;
+
+    private SpriteRenderer sr;
+
+    private void Awake()
+    {
+        status = GetComponent<PlayerStatus>();
+    }
+
+    private void Start()
+    {
+        var manager = FindFirstObjectByType<CharactersManager>();
+        if (manager != null)
+            manager.RegisterCharacter(this);
+    }
+
+    public void SetPositionImmediate(Vector2Int newPos)
+    {
+        positionInt = newPos;
+        transform.position = new Vector3(newPos.x + 0.5f, newPos.y + 0.5f, 0);
+    }
+
+
+    // ===== 移動 =====
     public void SetPosition(Vector2Int newPos)
     {
         positionInt = newPos;
-        // ★ transform.positionを直接変えず、DOMoveで滑らかに移動させる（0.3秒）
-        transform.DOMove(new Vector3(newPos.x + 0.5f, newPos.y + 0.5f, 0), 0.3f).SetEase(Ease.OutQuad);
+
+        transform.DOMove(
+            new Vector3(newPos.x + 0.5f, newPos.y + 0.5f, 0),
+            0.3f
+        ).SetEase(Ease.OutQuad);
     }
 
-    // 選択された時の見た目（簡易版）
+    // ===== 選択表示 =====
     public void SetSelected(bool isSelected)
     {
-        GetComponent<SpriteRenderer>().color = isSelected ? Color.yellow : Color.white;
+        if (sr != null)
+            sr.color = isSelected ? Color.yellow : Color.white;
     }
 
-    public int AttackPower { get => at; } // 攻撃力取得用
-    public bool IsDead { get => hp <= 0; } // 死亡判定
-    public void Damage(int value)
+    // ===== 戦闘ステータス =====
+    public int AttackPower => status != null ? status.Attack : 0;
+
+    public bool IsDead => status != null && status.CurrentHP <= 0;
+
+    // ===== ダメージ処理 =====
+    public void Damage(int attackValue)
     {
-        hp -= value;
-        // --- ダメージ演出：赤くなって揺れる ---
-        SpriteRenderer sr = GetComponent<SpriteRenderer>();
+        if (status == null || IsDead) return;
+
+        // 防御力を考慮（最低1ダメージ）
+        int damage = Mathf.Max(1, attackValue - status.Defense);
+
+        status.HealHP(-damage);
+
+        // --- ダメージ演出 ---
         Sequence seq = DOTween.Sequence();
-        seq.Append(sr.DOColor(Color.red, 0.1f));       // 赤くなる
-        seq.Join(transform.DOShakePosition(0.3f, 0.2f)); // 激しく揺れる
-        seq.Append(sr.DOColor(Color.white, 0.1f));     // 元に戻る
+        seq.Append(sr.DOColor(Color.red, 0.1f));
+        seq.Join(transform.DOShakePosition(0.3f, 0.2f));
+        seq.Append(sr.DOColor(Color.white, 0.1f));
 
-        Debug.Log($"{gameObject.name} は {value} のダメージを受けた！ 残りHP: {hp}");
+        Debug.Log($"{name} は {damage} ダメージ！ 残りHP: {status.CurrentHP}");
 
-        if (hp <= 0)
+        if (IsDead)
         {
-            hp = 0;
-            // --- 死亡演出：回転なしでフェードアウト気味に消える ---
-            transform.DOScale(Vector3.zero, 0.3f).OnComplete(() =>
-            {
-                gameObject.SetActive(false);
-            });
+            OnDead();
         }
     }
+
+    private void OnDead()
+    {
+        // --- 死亡演出 ---
+        transform.DOScale(Vector3.zero, 0.3f).OnComplete(() =>
+        {
+            gameObject.SetActive(false);
+        });
+    }
 }
-//選択タイルの取得
-//キャラの選択
-//選択タイルの座標とキャラの座標を比較する
-//全てのキャラを管理するクラスを作る
-//キャラの移動

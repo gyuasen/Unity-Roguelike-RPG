@@ -35,7 +35,7 @@ public class CharactersManager : MonoBehaviour
     public void RemoveCharacter(Vector2Int pos)
     {
         Character target = GetCharacter(pos);
-        if (target != null)
+        if (target != null) 
         {
             characters.Remove(target);
             // 念のためGameObjectもここで破壊・非表示にするなら記述
