@@ -61,7 +61,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\PlayerEquipment.cs" />
-    <Compile Include="Assets\Scripts\Cursor.cs" />
     <Compile Include="Assets\ItemDataSO.cs" />
     <Compile Include="Assets\EquipmentTest.cs" />
     <Compile Include="Assets\StatusUI.cs" />
@@ -72,6 +71,7 @@
     <Compile Include="Assets\MenuController.cs" />
     <Compile Include="Assets\Scripts\Games\GameManager.cs" />
     <Compile Include="Assets\InventoryUI.cs" />
+    <Compile Include="Assets\Scripts\DungeonManager.cs" />
     <Compile Include="Assets\StorageFunction.cs" />
     <Compile Include="Assets\Scripts\CharacterSpawner.cs" />
     <Compile Include="Assets\PlayerEquipmentInventory.cs" />
