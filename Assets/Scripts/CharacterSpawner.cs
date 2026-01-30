@@ -5,6 +5,7 @@ using static UnityEditor.PlayerSettings;
 
 public class CharacterSpawner : MonoBehaviour
 {
+    //カーソルのSpritenのためだけスクリプト
     [Header("Spawn Lists")]
     public List<GameObject> playerPrefabs; // 味方のリスト
     public List<GameObject> enemyPrefabs;  // 敵のリスト
@@ -65,6 +66,7 @@ public class CharacterSpawner : MonoBehaviour
                 // 変数名をあなたのコードにある「charManager」または「manager」に合わせて修正
                 // 以前のコードで FindFirstObjectByType で取得していた manager を使用
                 var manager = Object.FindFirstObjectByType<CharactersManager>();
+                if (manager != null) manager.RegisterCharacter(c);
             }
         }
         return first;
