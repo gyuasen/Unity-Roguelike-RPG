@@ -66,6 +66,7 @@
     <Compile Include="Assets\StatusUI.cs" />
     <Compile Include="Assets\Scripts\UI\PhasePanelUi.cs" />
     <Compile Include="Assets\EquipmentInstance.cs" />
+    <Compile Include="Assets\Scripts\PlayerRuntime.cs" />
     <Compile Include="Assets\Scripts\CameraAdjuster.cs" />
     <Compile Include="Assets\Scripts\Character.cs" />
     <Compile Include="Assets\MenuController.cs" />
@@ -85,7 +86,6 @@
     <Compile Include="Assets\EquipmentSlotUI.cs" />
     <Compile Include="Assets\Scripts\UI\ActionCommandUi.cs" />
     <Compile Include="Assets\Scripts\Mapcreate.cs" />
-    <Compile Include="Assets\ItemManager.cs" />
     <Compile Include="Assets\ItemUseProcessor.cs" />
     <Compile Include="Assets\EquipmentDataSO.cs" />
     <Compile Include="Assets\ItemEffectUI.cs" />

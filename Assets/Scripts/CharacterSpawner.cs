@@ -28,10 +28,7 @@ public class CharacterSpawner : MonoBehaviour
         if (firstPlayer != null && cameraFollow != null)
         {
             cameraFollow.SetTarget(firstPlayer.transform, snapNow: true);
-
-
         }
-
     }
 
     private GameObject SpawnFromList(List<GameObject> prefabs, List<Vector3Int> points, int count, bool isEnemy)
@@ -53,7 +50,6 @@ public class CharacterSpawner : MonoBehaviour
 
             GameObject clone = Instantiate(prefab);
 
-            // ★プレイヤーの最初の1体を保持
             if (!isEnemy && first == null)
                 first = clone;
 
@@ -61,6 +57,7 @@ public class CharacterSpawner : MonoBehaviour
             if (c != null)
             {
                 c.isEnemy = isEnemy;
+
                 // 1) まず瞬間配置
                 c.SetPositionInstant(new Vector2Int(p.x, p.y));
 
@@ -70,9 +67,7 @@ public class CharacterSpawner : MonoBehaviour
                     cameraFollow.SetTarget(clone.transform, snapNow: true);
                 }
 
-
-
-                // ★プレイヤーのHP初期化はResetToMaxだけに統一（安全）
+                // ★プレイヤーなら PlayerStatus を確実に初期化（UI更新の土台）
                 if (!isEnemy)
                 {
                     var ps = c.GetComponent<PlayerStatus>();

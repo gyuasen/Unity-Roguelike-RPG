@@ -8,7 +8,7 @@ public class Character : MonoBehaviour
     [SerializeField] private int at = 10;
 
     [Header("Optional: Player Status (player only)")]
-    [SerializeField] private PlayerStatus status; // ← 手動で外部参照しない
+    [SerializeField] private PlayerStatus status; // 任意（無くても GetComponent で拾う）
 
     [Header("Grid Position")]
     [SerializeField] private Vector2Int positionInt;
@@ -20,21 +20,32 @@ public class Character : MonoBehaviour
     public Vector2Int position => positionInt;
 
     // GameManager互換
-    public int AttackPower => (status != null) ? status.Attack : at;
-    public bool IsDead => (status != null) ? status.IsDead : (hp <= 0);
+    public int AttackPower
+    {
+        get
+        {
+            var ps = status != null ? status : GetComponent<PlayerStatus>();
+            return (ps != null) ? ps.Attack : at;
+        }
+    }
+
+    public bool IsDead
+    {
+        get
+        {
+            var ps = status != null ? status : GetComponent<PlayerStatus>();
+            return (ps != null) ? ps.IsDead : (hp <= 0);
+        }
+    }
 
     private void Awake()
     {
-        // ★プレイヤーなら「自分に付いてる PlayerStatus」を自動取得
-        // これで Canvas など別オブジェクト参照事故を防ぐ
+        // ここは保険。Spawnerで isEnemy を Awake後に変える場合があるので、
+        // Damage時に GetComponent で再取得する設計にしている。
         if (!isEnemy)
-        {
             status = GetComponent<PlayerStatus>();
-        }
         else
-        {
             status = null;
-        }
     }
 
     public void SetPosition(Vector2Int newPos)
@@ -45,6 +56,7 @@ public class Character : MonoBehaviour
         transform.DOMove(new Vector3(newPos.x + 0.5f, newPos.y + 0.5f, 0f), 0.3f)
             .SetEase(Ease.OutQuad);
     }
+
     public void SetPositionInstant(Vector2Int newPos)
     {
         positionInt = newPos;
@@ -52,7 +64,6 @@ public class Character : MonoBehaviour
         transform.DOKill();
         transform.position = new Vector3(newPos.x + 0.5f, newPos.y + 0.5f, 0f);
     }
-
 
     public void SetSelected(bool isSelected)
     {
@@ -64,13 +75,15 @@ public class Character : MonoBehaviour
     {
         if (value <= 0) return;
 
-        // ===== プレイヤー（PlayerStatusあり） =====
-        if (status != null)
+        // ★最重要：PlayerStatusが付いているなら必ずこちらを使う
+        var ps = status != null ? status : GetComponent<PlayerStatus>();
+
+        if (ps != null)
         {
-            status.TakeDamage(value);
+            ps.TakeDamage(value); // ← OnStatusChanged が発火するので UI が更新される
             PlayHitFx();
 
-            if (status.IsDead) Die();
+            if (ps.IsDead) Die();
             return;
         }
 

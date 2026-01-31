@@ -24,6 +24,7 @@ public class InventorySlotUI : MonoBehaviour
     public void Clear()
     {
         buttonText.text = "";
+        GetComponent<Button>().interactable = false; // Åöí«â¡
     }
 
     public void Refresh()

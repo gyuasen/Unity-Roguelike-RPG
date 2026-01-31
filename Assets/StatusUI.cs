@@ -16,14 +16,26 @@ public class StatusUI : MonoBehaviour
 
     private void OnEnable()
     {
+        // ★いま動いているプレイヤー（クローン）のStatusを参照する
+        status = PlayerRuntime.CurrentStatus;
+
+        if (status == null)
+        {
+            Debug.LogError("[StatusUI] PlayerRuntime.CurrentStatus が null です。プレイヤー（クローン）側に PlayerRuntime が付いているか確認してください。", this);
+            return;
+        }
+
         status.OnStatusChanged += Refresh;
         Refresh();
     }
 
+
     private void OnDisable()
     {
-        status.OnStatusChanged -= Refresh;
+        if (status != null)
+            status.OnStatusChanged -= Refresh;
     }
+
 
     private void Refresh()
     {
