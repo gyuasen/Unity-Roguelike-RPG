@@ -1,45 +1,48 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.TextCore.Text;
 
 public class CharactersManager : MonoBehaviour
 {
-    // シーン内の全キャラクターを保持するリスト
-    public List<Character> characters = new List<Character>();
+    public static CharactersManager Instance { get; private set; }
+    public List<Character> characters = new();
 
-    // キャラクターが生成されたら、このメソッドで登録する
-    public void RegisterCharacter(Character c)
+    private void Awake()
     {
-        if (characters == null) characters = new List<Character>();
-        if (!characters.Contains(c))
+        if (Instance != null && Instance != this)
         {
-            characters.Add(c);
+            Destroy(gameObject);
+            return;
         }
+        Instance = this;
+
+        // もしシーン再生成や階層移動で残したいならON（不要ならコメントアウトでOK）
+        // DontDestroyOnLoad(gameObject);
+
+        Debug.Log($"[CM Awake] this={GetInstanceID()}");
+    }
+
+    public void AddCharacter(Character c)
+    {
+        if (c == null) return;
+        if (!characters.Contains(c)) characters.Add(c);
+    }
+
+    public void ClearAll()
+    {
+        foreach (var c in characters)
+        {
+            if (c != null) Destroy(c.gameObject);
+        }
+        characters.Clear();
+    }
+
+    public void RemoveDead()
+    {
+        characters.RemoveAll(c => c == null || c.IsDead);
     }
 
     public Character GetCharacter(Vector2Int pos)
     {
-        if (characters == null) return null;
-
-        foreach (var character in characters)
-        {
-            if (character != null && character.position == pos)
-            {
-                return character;
-            }
-        }
-        return null;
-    }
-
-    public void RemoveCharacter(Vector2Int pos)
-    {
-        Character target = GetCharacter(pos);
-        if (target != null)
-        {
-            characters.Remove(target);
-            // 念のためGameObjectもここで破壊・非表示にするなら記述
-            // target.gameObject.SetActive(false); // Character側でやってるなら不要
-        }
+        return characters.Find(c => c != null && c.position == pos && !c.IsDead);
     }
 }

@@ -1,27 +1,55 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class CameraFollow : MonoBehaviour
 {
-    public Transform target; // 追従対象
-    public float smoothSpeed = 5.0f; // 追従の滑らかさ
-    public Vector3 offset = new Vector3(0, 0, -10); // カメラのオフセット
+    public Transform target;
+    public float smoothSpeed = 5f;
+    public Vector3 offset = new Vector3(0, 0, -10);
+
+    private bool ready = false;
+
+    private IEnumerator Start()
+    {
+        // ★最重要：生成・座標確定が終わるのを1フレーム待つ
+        yield return null;
+
+        if (target != null)
+        {
+            transform.position = target.position + offset; // 初期Snap
+            ready = true;
+        }
+    }
 
     void LateUpdate()
     {
         if (target == null) return;
 
-        // クローンの位置にオフセットを加えた目標地点
-        Vector3 targetPosition = target.position + offset;
+        // まだ準備できてない間は追従しない（寄ってくるのを防ぐ）
+        if (!ready)
+        {
+            transform.position = target.position + offset; // 念のため常に同期
+            return;
+        }
 
-        // 滑らかに移動（2026年標準のLerp補完）
-        transform.position = Vector3.Lerp(transform.position, targetPosition, smoothSpeed * Time.deltaTime);
+        Vector3 targetPos = target.position + offset;
+        transform.position = Vector3.Lerp(transform.position, targetPos, smoothSpeed * Time.deltaTime);
     }
-    // スポーン時に瞬時にカメラを合わせるためのメソッド
-    public void SnapToTarget()
+
+    // ターゲットを後からセットする用（Spawnerから呼ぶ）
+    public void SetTarget(Transform newTarget, bool snapNow = true)
     {
-        if (target == null) return;
-        transform.position = target.position + offset;
+        target = newTarget;
+
+        if (snapNow && target != null)
+        {
+            // その瞬間にSnapして「寄ってくる」を潰す
+            transform.position = target.position + offset;
+            ready = true;
+        }
+        else
+        {
+            ready = false;
+        }
     }
 }

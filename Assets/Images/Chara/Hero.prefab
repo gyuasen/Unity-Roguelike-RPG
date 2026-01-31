@@ -10,6 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 3757948610163757283}
   - component: {fileID: 3911594681248755290}
+  - component: {fileID: 617249029735618905}
+  - component: {fileID: 5257959876856761521}
+  - component: {fileID: 786579762352365644}
   m_Layer: 0
   m_Name: Hero
   m_TagString: Untagged
@@ -72,7 +75,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 10
   m_Sprite: {fileID: 1689408413, guid: dc74b778cf6d7174e8803fce5292af50, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -84,3 +87,119 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &617249029735618905
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6600769500790041290}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d246a0241c4c1949bdd021e61f63ec1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  hp: 110
+  at: 10
+  status: {fileID: 0}
+  positionInt: {x: 0, y: 0}
+  moveRange: 100
+  isEnemy: 0
+--- !u!114 &5257959876856761521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6600769500790041290}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d89024c800d8231448a7085f5a6bd17e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  equipment: {fileID: 786579762352365644}
+  equipmentDataSO: {fileID: 11400000, guid: 83469f33217134e47845bee8db02673f, type: 2}
+  level: 1
+  currentExp: 0
+  expToNextLevel: 100
+  baseHP: 100
+  baseMP: 30
+  baseAttack: 10
+  baseDefense: 5
+  baseCritical: 0.05
+  baseEvasion: 0.03
+  currentHP: 0
+  currentMP: 0
+  attackBuff: 0
+--- !u!114 &786579762352365644
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6600769500790041290}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01c20da982da8074c9d536c3af95f408, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Weapon:
+    masterID: 0
+    instanceID: 0
+    addAttack: 0
+    addDefense: 0
+    addHP: 0
+    addMP: 0
+    addCritical: 0
+    addCriticalDamage: 0
+    addEvasion: 0
+  Head:
+    masterID: 0
+    instanceID: 0
+    addAttack: 0
+    addDefense: 0
+    addHP: 0
+    addMP: 0
+    addCritical: 0
+    addCriticalDamage: 0
+    addEvasion: 0
+  Body:
+    masterID: 0
+    instanceID: 0
+    addAttack: 0
+    addDefense: 0
+    addHP: 0
+    addMP: 0
+    addCritical: 0
+    addCriticalDamage: 0
+    addEvasion: 0
+  Legs:
+    masterID: 0
+    instanceID: 0
+    addAttack: 0
+    addDefense: 0
+    addHP: 0
+    addMP: 0
+    addCritical: 0
+    addCriticalDamage: 0
+    addEvasion: 0
+  Accessory1:
+    masterID: 0
+    instanceID: 0
+    addAttack: 0
+    addDefense: 0
+    addHP: 0
+    addMP: 0
+    addCritical: 0
+    addCriticalDamage: 0
+    addEvasion: 0
+  Accessory2:
+    masterID: 0
+    instanceID: 0
+    addAttack: 0
+    addDefense: 0
+    addHP: 0
+    addMP: 0
+    addCritical: 0
+    addCriticalDamage: 0
+    addEvasion: 0

@@ -1,11 +1,11 @@
-using System;
-using UnityEngine;
+ï»¿using System;
 using System.Collections;
-
+using UnityEngine;
 
 public class PlayerStatus : MonoBehaviour
 {
     public event Action OnStatusChanged;
+    public event Action OnDied;
 
     [Header("Reference")]
     [SerializeField] private PlayerEquipment equipment;
@@ -26,19 +26,18 @@ public class PlayerStatus : MonoBehaviour
 
     [SerializeField, HideInInspector] private int currentHP;
     [SerializeField, HideInInspector] private int currentMP;
+
     [SerializeField] private int attackBuff;
     private Coroutine attackBuffCoroutine;
 
-
-    // ===== Getter =====
     public int Level => level;
     public int CurrentExp => currentExp;
     public int ExpToNextLevel => expToNextLevel;
 
     public int MaxHP => baseHP + EquipHP;
     public int MaxMP => baseMP + EquipMP;
-    public int Attack => baseAttack + EquipAttack + attackBuff;
 
+    public int Attack => baseAttack + EquipAttack + attackBuff;
     public int Defense => baseDefense + EquipDefense;
 
     public float CriticalRate => baseCritical + EquipCritical;
@@ -47,7 +46,8 @@ public class PlayerStatus : MonoBehaviour
     public int CurrentHP => currentHP;
     public int CurrentMP => currentMP;
 
-    // ===== ‘•”õƒ{[ƒiƒXiUI—pj=====
+    public bool IsDead => currentHP <= 0;
+
     public int EquipHP => SumInt(e => e.TotalHP(equipmentDataSO));
     public int EquipMP => SumInt(e => e.TotalMP(equipmentDataSO));
     public int EquipAttack => SumInt(e => e.TotalAttack(equipmentDataSO));
@@ -55,12 +55,39 @@ public class PlayerStatus : MonoBehaviour
     public float EquipCritical => SumFloat(e => e.TotalCritical(equipmentDataSO));
     public float EquipEvasion => SumFloat(e => e.TotalEvasion(equipmentDataSO));
 
+    private void Awake()
+    {
+        InitIfNeeded();
+    }
+
     private void Start()
+    {
+        // æ—¢ã«Awakeã§åˆæœŸåŒ–æ¸ˆã¿ãªã‚‰å®‰å…¨ã ãŒã€ä¿é™ºã§å‘¼ã‚“ã§ã‚‚OK
+        InitIfNeeded();
+        OnStatusChanged?.Invoke();
+    }
+
+    private void InitIfNeeded()
+    {
+        // ã™ã§ã«æ­£ã®HPãªã‚‰è§¦ã‚‰ãªã„ï¼ˆãƒ­ãƒ¼ãƒ‰ãƒ»ç¶™ç¶šã«ã‚‚å¯¾å¿œã—ã‚„ã™ã„ï¼‰
+        if (currentHP > 0) return;
+
+        int hpInit = MaxHP;
+        if (hpInit <= 0) hpInit = Mathf.Max(1, baseHP);
+        currentHP = hpInit;
+
+        int mpInit = MaxMP;
+        if (mpInit < 0) mpInit = 0;
+        currentMP = mpInit;
+    }
+
+    public void ResetToMax()
     {
         currentHP = MaxHP;
         currentMP = MaxMP;
         OnStatusChanged?.Invoke();
     }
+
 
     private void OnEnable()
     {
@@ -76,13 +103,11 @@ public class PlayerStatus : MonoBehaviour
 
     private void OnEquipmentChanged()
     {
-        // ‘•”õ•ÏXŽž‚ÍÅ‘å’l‚Ü‚Å‰ñ•œiŒ©‚½–Ú‚à‘¦”½‰fj
         currentHP = MaxHP;
         currentMP = MaxMP;
         OnStatusChanged?.Invoke();
     }
 
-    // ===== ‘•”õ‡ŽZ =====
     private int SumInt(Func<EquipmentInstance, int> selector)
     {
         if (equipment == null || equipmentDataSO == null) return 0;
@@ -108,6 +133,7 @@ public class PlayerStatus : MonoBehaviour
         }
         return total;
     }
+
     public void HealHP(int amount)
     {
         if (amount <= 0) return;
@@ -121,6 +147,20 @@ public class PlayerStatus : MonoBehaviour
         currentMP = Mathf.Min(currentMP + amount, MaxMP);
         OnStatusChanged?.Invoke();
     }
+
+    public void TakeDamage(int amount)
+    {
+        if (amount <= 0) return;
+
+        currentHP = Mathf.Max(0, currentHP - amount);
+        OnStatusChanged?.Invoke();
+
+        if (currentHP <= 0)
+        {
+            OnDied?.Invoke();
+        }
+    }
+
     public void AddAttackBuff(int amount, float duration)
     {
         if (amount <= 0 || duration <= 0f) return;
@@ -144,7 +184,4 @@ public class PlayerStatus : MonoBehaviour
 
         attackBuffCoroutine = null;
     }
-
-
-
 }

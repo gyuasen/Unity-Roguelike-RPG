@@ -589,48 +589,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6858497370713905232, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
   m_PrefabInstance: {fileID: 2479414045368882509}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &809239616
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 809239614}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7d246a0241c4c1949bdd021e61f63ec1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  positionInt: {x: 0, y: 0}
-  moveRange: 3
-  isEnemy: 1
-  status: {fileID: 0}
---- !u!114 &809239618
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 809239614}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d89024c800d8231448a7085f5a6bd17e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  equipment: {fileID: 0}
-  equipmentDataSO: {fileID: 0}
-  level: 1
-  currentExp: 0
-  expToNextLevel: 100
-  baseHP: 100
-  baseMP: 30
-  baseAttack: 10
-  baseDefense: 5
-  baseCritical: 0.05
-  baseEvasion: 0.03
-  currentHP: 0
-  currentMP: 0
-  attackBuff: 0
 --- !u!1 &823620547
 GameObject:
   m_ObjectHideFlags: 0
@@ -737,7 +695,6 @@ MonoBehaviour:
   minRoomSize: 5
   maxRoomSize: 10
   characterSpawner: {fileID: 1948511952}
-  charManager: {fileID: 742931402}
   floorPositions: []
 --- !u!483693784 &1059591782
 TilemapRenderer:
@@ -859,7 +816,6 @@ MonoBehaviour:
   actionCommandUi: {fileID: 14290998}
   phasePanelUi: {fileID: 1856215819}
   mapData: {fileID: 1059591781}
-  charManager: {fileID: 742931402}
   highlighter: {fileID: 823620548}
   grid: {fileID: 1478173060}
   cursorVisual: {fileID: 47789725}
@@ -1149,8 +1105,16 @@ PrefabInstance:
       propertyPath: m_Name
       value: 'Canvas '
       objectReference: {fileID: 0}
+    - target: {fileID: 1639637384063780850, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3281633635823450734, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7829515236547535312, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_VertexColorAlwaysGammaSpace
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8820206904218652145, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
@@ -1311,120 +1275,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3757948610163757283, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
   m_PrefabInstance: {fileID: 8257233080587118019}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1463965253
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1463965250}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7d246a0241c4c1949bdd021e61f63ec1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  positionInt: {x: 0, y: 0}
-  moveRange: 100
-  isEnemy: 0
-  status: {fileID: 0}
---- !u!114 &1463965255
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1463965250}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d89024c800d8231448a7085f5a6bd17e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  equipment: {fileID: 1463965256}
-  equipmentDataSO: {fileID: 11400000, guid: 83469f33217134e47845bee8db02673f, type: 2}
-  level: 1
-  currentExp: 0
-  expToNextLevel: 100
-  baseHP: 100
-  baseMP: 30
-  baseAttack: 10
-  baseDefense: 5
-  baseCritical: 0.05
-  baseEvasion: 0.03
-  currentHP: 0
-  currentMP: 0
-  attackBuff: 0
---- !u!114 &1463965256
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1463965250}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 01c20da982da8074c9d536c3af95f408, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Weapon:
-    masterID: 0
-    instanceID: 0
-    addAttack: 0
-    addDefense: 0
-    addHP: 0
-    addMP: 0
-    addCritical: 0
-    addCriticalDamage: 0
-    addEvasion: 0
-  Head:
-    masterID: 0
-    instanceID: 0
-    addAttack: 0
-    addDefense: 0
-    addHP: 0
-    addMP: 0
-    addCritical: 0
-    addCriticalDamage: 0
-    addEvasion: 0
-  Body:
-    masterID: 0
-    instanceID: 0
-    addAttack: 0
-    addDefense: 0
-    addHP: 0
-    addMP: 0
-    addCritical: 0
-    addCriticalDamage: 0
-    addEvasion: 0
-  Legs:
-    masterID: 0
-    instanceID: 0
-    addAttack: 0
-    addDefense: 0
-    addHP: 0
-    addMP: 0
-    addCritical: 0
-    addCriticalDamage: 0
-    addEvasion: 0
-  Accessory1:
-    masterID: 0
-    instanceID: 0
-    addAttack: 0
-    addDefense: 0
-    addHP: 0
-    addMP: 0
-    addCritical: 0
-    addCriticalDamage: 0
-    addEvasion: 0
-  Accessory2:
-    masterID: 0
-    instanceID: 0
-    addAttack: 0
-    addDefense: 0
-    addHP: 0
-    addMP: 0
-    addCritical: 0
-    addCriticalDamage: 0
-    addEvasion: 0
 --- !u!1 &1471574702
 GameObject:
   m_ObjectHideFlags: 0
@@ -1937,10 +1787,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Enemy
       objectReference: {fileID: 0}
-    - target: {fileID: 6549059819384559234, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
-      propertyPath: m_SortingOrder
-      value: 10
-      objectReference: {fileID: 0}
     - target: {fileID: 6858497370713905232, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
       propertyPath: m_LocalPosition.x
       value: -235.30122
@@ -1981,16 +1827,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8607004620756034873, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
+      propertyPath: at
+      value: 111
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4618746133862032065, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 809239616}
-    - targetCorrespondingSourceObject: {fileID: 4618746133862032065, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 809239618}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
 --- !u!1001 &8257233080587118019
 PrefabInstance:
@@ -2051,16 +1895,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6600769500790041290, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1463965253}
-    - targetCorrespondingSourceObject: {fileID: 6600769500790041290, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1463965256}
-    - targetCorrespondingSourceObject: {fileID: 6600769500790041290, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1463965255}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

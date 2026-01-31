@@ -1,59 +1,107 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+ï»¿using UnityEngine;
 using DG.Tweening;
+
 public class Character : MonoBehaviour
 {
-    [SerializeField] int hp;
-    [SerializeField] int at;
+    [Header("Fallback Stats (Enemy etc.)")]
+    [SerializeField] private int hp = 100;
+    [SerializeField] private int at = 10;
 
-    [SerializeField] Vector2Int positionInt;
-    public int moveRange = 3; // ƒLƒƒƒ‰‚²‚Æ‚ÌˆÚ“®—ÍiƒCƒ“ƒXƒyƒNƒ^[‚Åİ’èj
-    public bool isEnemy; // ƒCƒ“ƒXƒyƒNƒ^[‚Å“GƒvƒŒƒnƒu‚Í‚±‚ê‚ğON‚É‚·‚é
+    [Header("Optional: Player Status (player only)")]
+    [SerializeField] private PlayerStatus status; // â† æ‰‹å‹•ã§å¤–éƒ¨å‚ç…§ã—ãªã„
 
-    public Vector2Int position { get => positionInt; }
-    // ŠO•”‚©‚çÀ•W‚ğXV‚·‚é
-    // š]—ˆ‚Ì SetPosition (ˆø”‚ª Vector2Int 1‚Â‚Ì‚à‚Ì)
+    [Header("Grid Position")]
+    [SerializeField] private Vector2Int positionInt;
+
+    [Header("Move / Faction")]
+    public int moveRange = 3;
+    public bool isEnemy;
+
+    public Vector2Int position => positionInt;
+
+    // GameManageräº’æ›
+    public int AttackPower => (status != null) ? status.Attack : at;
+    public bool IsDead => (status != null) ? status.IsDead : (hp <= 0);
+
+    private void Awake()
+    {
+        // â˜…ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãªã‚‰ã€Œè‡ªåˆ†ã«ä»˜ã„ã¦ã‚‹ PlayerStatusã€ã‚’è‡ªå‹•å–å¾—
+        // ã“ã‚Œã§ Canvas ãªã©åˆ¥ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆå‚ç…§äº‹æ•…ã‚’é˜²ã
+        if (!isEnemy)
+        {
+            status = GetComponent<PlayerStatus>();
+        }
+        else
+        {
+            status = null;
+        }
+    }
+
     public void SetPosition(Vector2Int newPos)
     {
         positionInt = newPos;
-        // š transform.position‚ğ’¼Ú•Ï‚¦‚¸ADOMove‚ÅŠŠ‚ç‚©‚ÉˆÚ“®‚³‚¹‚éi0.3•bj
-        transform.DOMove(new Vector3(newPos.x + 0.5f, newPos.y + 0.5f, 0), 0.3f).SetEase(Ease.OutQuad);
+
+        transform.DOKill();
+        transform.DOMove(new Vector3(newPos.x + 0.5f, newPos.y + 0.5f, 0f), 0.3f)
+            .SetEase(Ease.OutQuad);
+    }
+    public void SetPositionInstant(Vector2Int newPos)
+    {
+        positionInt = newPos;
+
+        transform.DOKill();
+        transform.position = new Vector3(newPos.x + 0.5f, newPos.y + 0.5f, 0f);
     }
 
-    // ‘I‘ğ‚³‚ê‚½‚ÌŒ©‚½–ÚiŠÈˆÕ”Åj
+
     public void SetSelected(bool isSelected)
     {
-        GetComponent<SpriteRenderer>().color = isSelected ? Color.yellow : Color.white;
+        var sr = GetComponent<SpriteRenderer>();
+        if (sr != null) sr.color = isSelected ? Color.yellow : Color.white;
     }
 
-    public int AttackPower { get => at; } // UŒ‚—Íæ“¾—p
-    public bool IsDead { get => hp <= 0; } // €–S”»’è
     public void Damage(int value)
     {
-        hp -= value;
-        // --- ƒ_ƒ[ƒW‰‰oFÔ‚­‚È‚Á‚Ä—h‚ê‚é ---
-        SpriteRenderer sr = GetComponent<SpriteRenderer>();
-        Sequence seq = DOTween.Sequence();
-        seq.Append(sr.DOColor(Color.red, 0.1f));       // Ô‚­‚È‚é
-        seq.Join(transform.DOShakePosition(0.3f, 0.2f)); // Œƒ‚µ‚­—h‚ê‚é
-        seq.Append(sr.DOColor(Color.white, 0.1f));     // Œ³‚É–ß‚é
+        if (value <= 0) return;
 
-        Debug.Log($"{gameObject.name} ‚Í {value} ‚Ìƒ_ƒ[ƒW‚ğó‚¯‚½I c‚èHP: {hp}");
+        // ===== ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ï¼ˆPlayerStatusã‚ã‚Šï¼‰ =====
+        if (status != null)
+        {
+            status.TakeDamage(value);
+            PlayHitFx();
+
+            if (status.IsDead) Die();
+            return;
+        }
+
+        // ===== æ•µãªã©ï¼ˆFallback HPï¼‰ =====
+        hp -= value;
+        PlayHitFx();
 
         if (hp <= 0)
         {
             hp = 0;
-            // --- €–S‰‰oF‰ñ“]‚È‚µ‚ÅƒtƒF[ƒhƒAƒEƒg‹C–¡‚ÉÁ‚¦‚é ---
-            transform.DOScale(Vector3.zero, 0.3f).OnComplete(() =>
-            {
-                gameObject.SetActive(false);
-            });
+            Die();
         }
     }
+
+    private void PlayHitFx()
+    {
+        var sr = GetComponent<SpriteRenderer>();
+        if (sr == null) return;
+
+        Sequence seq = DOTween.Sequence();
+        seq.Append(sr.DOColor(Color.red, 0.1f));
+        seq.Join(transform.DOShakePosition(0.3f, 0.2f));
+        seq.Append(sr.DOColor(Color.white, 0.1f));
+    }
+
+    private void Die()
+    {
+        transform.DOKill();
+        transform.DOScale(Vector3.zero, 0.3f).OnComplete(() =>
+        {
+            gameObject.SetActive(false);
+        });
+    }
 }
-//‘I‘ğƒ^ƒCƒ‹‚Ìæ“¾
-//ƒLƒƒƒ‰‚Ì‘I‘ğ
-//‘I‘ğƒ^ƒCƒ‹‚ÌÀ•W‚ÆƒLƒƒƒ‰‚ÌÀ•W‚ğ”äŠr‚·‚é
-//‘S‚Ä‚ÌƒLƒƒƒ‰‚ğŠÇ—‚·‚éƒNƒ‰ƒX‚ğì‚é
-//ƒLƒƒƒ‰‚ÌˆÚ“®

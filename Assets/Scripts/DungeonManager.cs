@@ -1,23 +1,53 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class DungeonManager : MonoBehaviour
 {
     public static DungeonManager Instance;
-    public int currentFloor = 1;
-    public Mapcreate mapCreator;
 
-    void Awake()
+    public int currentFloor = 1;
+
+    [Header("Optional (auto-find if null)")]
+    [SerializeField] private Mapcreate mapCreator;
+
+    private void Awake()
     {
-        if (Instance == null) { Instance = this; DontDestroyOnLoad(gameObject); }
-        else { Destroy(gameObject); }
+        
+
+        if (Instance != null && Instance != this)
+        {
+            Debug.Log($"[CM Awake] DUPLICATE destroy this={GetInstanceID()} keep={Instance.GetInstanceID()}");
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+    }
+
+
+    private void Start()
+    {
+        if (mapCreator == null)
+            mapCreator = Object.FindFirstObjectByType<Mapcreate>();
     }
 
     public void NextFloor()
     {
         currentFloor++;
         Debug.Log($"<color=yellow>{currentFloor}階に到達！</color>");
-        // シーンをリロードせず、同じシーン内でマップを再生成する
+
+        if (mapCreator == null)
+            mapCreator = Object.FindFirstObjectByType<Mapcreate>();
+
+        if (mapCreator == null)
+        {
+            Debug.LogError("[DungeonManager] Mapcreate が見つかりません。");
+            return;
+        }
+
         mapCreator.GenerateDungeon();
+    }
+
+    public void SetMapCreator(Mapcreate creator)
+    {
+        mapCreator = creator;
     }
 }

@@ -73,6 +73,7 @@ public class EquipmentInstance
     }
 
     public float TotalCritical(EquipmentDataSO so)
+
     {
         var m = GetMaster(so);
         return (m != null ? m.CriticalRate : 0f) + addCritical;

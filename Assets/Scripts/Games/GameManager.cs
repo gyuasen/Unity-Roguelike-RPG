@@ -1,19 +1,19 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using DG.Tweening; // DOTweenを使用するために追加
 using UnityEngine.EventSystems;
 
 public class GameManager : MonoBehaviour
 {
+    CharactersManager CM => CharactersManager.Instance;
+
     enum Phase
     {
-        PlayerCharacterSelection,     // 1. キャラ選択待ち
-        PlayerCharacterMoveSelection, // 2. 移動先選択待ち
-        PlayerCharacterCommandSelection,// 3. コマンド選択
-        PlayerCharacterTargetSelection,// 4. 攻撃対象選択
-        EnemyCharacterSelection,      // 5. 敵フェーズ（拡張用）
-        EnemyCharacterMoveSelection,
+        PlayerCharacterSelection,
+        PlayerCharacterMoveSelection,
+        PlayerCharacterCommandSelection,
+        PlayerCharacterTargetSelection,
+        EnemyTurn
     }
 
     [SerializeField] Phase phase;
@@ -22,447 +22,369 @@ public class GameManager : MonoBehaviour
 
     [Header("References")]
     public Mapcreate mapData;
-    public CharactersManager charManager;
     public RangeHighlighter highlighter;
     public Grid grid;
 
-    [Header("Cursor Settings")]
-    public Transform cursorVisual; // ヒエラルキーのCursorオブジェクトをドラッグ＆ドロップ
-    private Character selectedCharacter;
-    private Character movingCharacter; // 移動したキャラを一時保持（コマンド選択～攻撃用）
-    private HashSet<Vector2Int> currentMovableRange = new HashSet<Vector2Int>();
+    [Header("Cursor")]
+    public Transform cursorVisual;
 
-    private bool isAiProcessing = false; // AIが二重に動かないためのフラグ
+    Character selectedCharacter;
+    Character movingCharacter;
+    HashSet<Vector2Int> currentMovableRange = new();
 
-    private void Start()
+    bool isAiProcessing = false;
+
+    void Start()
     {
-        // 起動時はキャラ選択フェーズから
         phase = Phase.PlayerCharacterSelection;
-        if (actionCommandUi != null) actionCommandUi.Show(false);
-        if (cursorVisual != null) cursorVisual.gameObject.SetActive(true);
+        actionCommandUi?.Show(false);
+        cursorVisual?.gameObject.SetActive(true);
         StartCoroutine(phasePanelUi.PanelAnim("PLAYER TURN"));
     }
 
-    private void Update()
+    void Update()
     {
-        // プレイヤーのターンに関連するフェーズか判定
-        bool isPlayerTurn = (phase == Phase.PlayerCharacterSelection ||
-                             phase == Phase.PlayerCharacterMoveSelection ||
-                             phase == Phase.PlayerCharacterTargetSelection ||
-                             phase == Phase.PlayerCharacterCommandSelection);
+        bool isPlayerTurn =
+            phase == Phase.PlayerCharacterSelection ||
+            phase == Phase.PlayerCharacterMoveSelection ||
+            phase == Phase.PlayerCharacterCommandSelection ||
+            phase == Phase.PlayerCharacterTargetSelection;
 
         if (isPlayerTurn)
         {
-            // 自分のターンだけカーソル表示
-            if (cursorVisual != null && !cursorVisual.gameObject.activeSelf)
-                cursorVisual.gameObject.SetActive(true);
-
-            // マウスの位置を常に追いかける（クリックしなくてもマス目に吸い付く）
+            if (cursorVisual != null) cursorVisual.gameObject.SetActive(true);
             UpdateCursorPosition();
 
-            // 左クリックされたら実行
             if (Input.GetMouseButtonDown(0))
             {
-                // ★追加：マウスがUI（ボタンなど）の上にあるなら、地面のクリック処理(PlayerClickAction)をさせない
-                if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
-                {
-                    return; // 処理をここで打ち切り
-                }
+                if (EventSystem.current != null &&
+                    EventSystem.current.IsPointerOverGameObject())
+                    return;
 
                 PlayerClickAction();
             }
         }
         else
         {
-            if (cursorVisual != null && cursorVisual.gameObject.activeSelf)
-                cursorVisual.gameObject.SetActive(false);
+            if (cursorVisual != null) cursorVisual.gameObject.SetActive(false);
 
-            if (phase == Phase.EnemyCharacterSelection && !isAiProcessing)
-            {
+            if (phase == Phase.EnemyTurn && !isAiProcessing)
                 StartCoroutine(EnemyTurnRoutine());
-            }
         }
     }
 
     void UpdateCursorPosition()
     {
-        if (cursorVisual == null) return;
+        if (cursorVisual == null || grid == null) return;
 
-        Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        Vector3Int cellPos3 = grid.WorldToCell(new Vector3(mouseWorldPos.x, mouseWorldPos.y, 0));
+        Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        Vector3Int cell = grid.WorldToCell(mouseWorld);
+        Vector3 pos = grid.GetCellCenterWorld(cell);
+        pos.z = -1f;
+        cursorVisual.position = pos;
+    }
 
-        // Z座標を-1.0fにしてタイルの手前に表示
-        Vector3 targetPos = grid.GetCellCenterWorld(cellPos3);
-        targetPos.z = -1.0f;
-        cursorVisual.position = targetPos;
+    Vector2Int GetMouseGridPos()
+    {
+        Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        Vector3Int cell = grid.WorldToCell(mouseWorld);
+        return new Vector2Int(cell.x, cell.y);
     }
 
     void PlayerClickAction()
     {
-        Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        Vector3Int cellPos3 = grid.WorldToCell(new Vector3(mouseWorldPos.x, mouseWorldPos.y, 0));
-
-        // ★追加：クリックした瞬間にカーソルの見た目をそのマスの中心へ移動
-        if (cursorVisual != null)
-        {
-            Vector3 targetPos = grid.GetCellCenterWorld(cellPos3);
-            targetPos.z = -1.0f;
-            cursorVisual.position = targetPos;
-        }
-
         switch (phase)
         {
             case Phase.PlayerCharacterSelection:
-                PlayerCharacterSelectionAction();
+                SelectCharacter();
                 break;
             case Phase.PlayerCharacterMoveSelection:
-                PlayerCharacterMoveSelectionAction();
+                SelectMove();
                 break;
             case Phase.PlayerCharacterTargetSelection:
-                PlayerCharacterTargetSelectionAction();
+                SelectTarget();
                 break;
         }
     }
 
-    // --- Phase 1: キャラを選択して範囲を表示する ---
-    void PlayerCharacterSelectionAction()
+    void SelectCharacter()
     {
-        // クリックした座標をセル座標に変換
-        Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        Vector3Int cellPos3 = grid.WorldToCell(new Vector3(mouseWorldPos.x, mouseWorldPos.y, 0));
-        Vector2Int targetPos = new Vector2Int(cellPos3.x, cellPos3.y);
+        Debug.Log($"[GM] CM.Instance id = {CharactersManager.Instance.GetInstanceID()}");
 
-        // そのマスにキャラがいるかマネージャーに聞く
-        Character clickedChar = charManager.GetCharacter(targetPos);
-
-        if (clickedChar != null && !clickedChar.isEnemy) // 味方のみ選択
+        Vector2Int pos = GetMouseGridPos();
+        Character c = CM.GetCharacter(pos);
+        Debug.Log($"clicked={c?.name} enemy={c?.isEnemy} dead={c?.IsDead} status={(c != null ? c.GetComponent<PlayerStatus>() : null)}");
+        if (c != null)
         {
-            // キャラの選択状態を更新
-            selectedCharacter = clickedChar;
+            var ps = c.GetComponent<PlayerStatus>();
+            if (ps != null) Debug.Log($"PlayerStatus HP={ps.CurrentHP}/{ps.MaxHP} baseHP? (inspector)");
+        }
+
+
+
+        if (c != null && !c.isEnemy)
+        {
+            selectedCharacter = c;
             selectedCharacter.SetSelected(true);
 
+            currentMovableRange = highlighter.ShowRange(c.position, c.moveRange);
 
-            // ★移動範囲を表示し、その座標リストを保持する
-            // Characterクラスに moveRange 変数があることが前提です
-            currentMovableRange = highlighter.ShowRange(selectedCharacter.position, selectedCharacter.moveRange);
-
-            // ★フェーズを「移動選択」へ切り替える
             phase = Phase.PlayerCharacterMoveSelection;
-            // ★追加：移動先選択中でも「待機」ボタンなどを押せるようにUIを出す
-            if (actionCommandUi != null) actionCommandUi.Show(true);
-
-            Debug.Log($"{selectedCharacter.name} を選択しました。移動先を選ぶか、待機を押してください。");
+            actionCommandUi?.Show(true);
         }
     }
 
-    // --- Phase 2: 移動先を決定して移動させる ---
-    void PlayerCharacterMoveSelectionAction()
+    void SelectMove()
     {
-        Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        Vector3Int cellPos3 = grid.WorldToCell(new Vector3(mouseWorldPos.x, mouseWorldPos.y, 0));
-        Vector2Int targetPos = new Vector2Int(cellPos3.x, cellPos3.y);
-
-        // クリックしたマスに誰かいるか確認
-        Character clickedChar = charManager.GetCharacter(targetPos);
-
-        // 1. 自分以外の「味方」をクリックした場合はキャラ切り替え（今の仕様を維持）
-        if (clickedChar != null && !clickedChar.isEnemy && clickedChar != selectedCharacter)
+        if (selectedCharacter == null)
         {
             CancelSelection();
-            selectedCharacter = clickedChar;
-            selectedCharacter.SetSelected(true);
-            currentMovableRange = highlighter.ShowRange(selectedCharacter.position, selectedCharacter.moveRange);
             return;
         }
 
-        // 2. 移動判定
-        // 移動範囲内であること、かつマップが床(1)であること
-        if ((currentMovableRange.Contains(targetPos) || targetPos == selectedCharacter.position)
-            && mapData.GetTileAt(cellPos3) == 1)
+        Vector2Int pos = GetMouseGridPos();
+        Character occupant = CM.GetCharacter(pos);
+
+        // 床判定
+        if (mapData.GetTileAt(new Vector3Int(pos.x, pos.y, 0)) != 1)
         {
-            // ★修正ポイント：移動先に「自分以外の誰か(敵含む)」がいたら移動させない
-            if (clickedChar != null && clickedChar != selectedCharacter)
-            {
-                Debug.Log("そのマスには他のキャラクターがいるため移動できません。");
-                return; // 処理を中断（キャンセルせず、移動先を選び直させる）
-            }
-
-            // 誰もいなければ移動実行
-            movingCharacter = selectedCharacter;
-            movingCharacter.SetPosition(targetPos);
-
-            highlighter.ClearRange();
-            currentMovableRange.Clear();
-
-            StartCoroutine(WaitMoveAndShowUI());
-        }
-        else
-        {
-            // 範囲外ならキャンセル
-            Debug.Log("移動をキャンセルしました");
             CancelSelection();
+            return;
         }
-    }
 
-    // 移動待ち用コルーチン
-    IEnumerator WaitMoveAndShowUI()
-    {
-        phase = Phase.EnemyCharacterMoveSelection; // 一時的に操作をロック
-        yield return new WaitForSeconds(0.35f);     // DOTweenの移動時間分待機
-
-        // 次のフェーズへ
-        phase = Phase.PlayerCharacterCommandSelection;
-        // コマンドの表示
-        if (actionCommandUi != null) actionCommandUi.Show(true);
-    }
-
-    // --- Phase 3: プレイヤーが敵に攻撃 ---
-    void PlayerCharacterTargetSelectionAction()
-    {
-        Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        Vector3Int cellPos3 = grid.WorldToCell(new Vector3(mouseWorldPos.x, mouseWorldPos.y, 0));
-        Vector2Int targetPos = new Vector2Int(cellPos3.x, cellPos3.y);
-
-        Character targetChar = charManager.GetCharacter(targetPos);
-
-        // 敵を正しくクリックした場合
-        if (targetChar != null && targetChar != movingCharacter && targetChar.isEnemy)
+        // 範囲判定
+        if (!currentMovableRange.Contains(pos))
         {
-            targetChar.Damage(movingCharacter.AttackPower);
-            if (targetChar.IsDead) charManager.RemoveCharacter(targetPos);
+            CancelSelection();
+            return;
+        }
 
-            FinishCharacterAction(); // 行動終了
+        // 他キャラがいたら不可
+        if (occupant != null && occupant != selectedCharacter)
+        {
+            Debug.Log("そのマスには他のキャラがいます");
+            return;
+        }
+
+        movingCharacter = selectedCharacter;
+        movingCharacter.SetPosition(pos);
+
+        highlighter.ClearRange();
+        currentMovableRange.Clear();
+
+        StartCoroutine(WaitMove());
+    }
+
+    IEnumerator WaitMove()
+    {
+        phase = Phase.PlayerCharacterCommandSelection;
+        yield return new WaitForSeconds(0.35f);
+        actionCommandUi?.Show(true);
+    }
+
+    void SelectTarget()
+    {
+        if (movingCharacter == null)
+        {
+            CancelSelection();
+            return;
+        }
+
+        Vector2Int pos = GetMouseGridPos();
+        Character target = CM.GetCharacter(pos);
+
+        if (target != null && target.isEnemy)
+        {
+            target.Damage(movingCharacter.AttackPower);
+            CM.RemoveDead();
+            FinishAction();
         }
         else
         {
-            // ★修正：敵がいない場所をクリックしたら「移動選択」の状態に戻す
-            Debug.Log("攻撃をキャンセルして移動選択に戻ります");
-
-            highlighter.ClearRange(); // 赤い範囲を消す
-
-            // 移動範囲（青）を再表示する
-            currentMovableRange = highlighter.ShowRange(movingCharacter.position, movingCharacter.moveRange);
-
-            // コマンドUIを再表示し、フェーズを戻す
-            if (actionCommandUi != null) actionCommandUi.Show(true);
-            phase = Phase.PlayerCharacterMoveSelection;
-
-            // movingCharacter はそのまま（再選択の基準にするため）
+            // ★攻撃キャンセル → コマンド選択に戻す（移動には戻さない）
+            highlighter.ClearRange();
+            phase = Phase.PlayerCharacterCommandSelection;
+            actionCommandUi?.Show(true);
         }
+
     }
-    // --- Enemy Turn Logic (統合版コルーチン) ---
+
     IEnumerator EnemyTurnRoutine()
     {
         isAiProcessing = true;
 
-        // パネル演出待ち（少し短縮）
         yield return StartCoroutine(phasePanelUi.PanelAnim("ENEMY TURN"));
-        yield return new WaitForSeconds(0.3f); // 0.8fから短縮
+        yield return new WaitForSeconds(0.3f);
 
-        List<Character> enemies = charManager.characters.FindAll(c => c != null && c.isEnemy && !c.IsDead);
+        var enemies = CM.characters.FindAll(c => c != null && c.isEnemy && !c.IsDead);
 
-        for (int i = 0; i < enemies.Count; i++)
+        foreach (var e in enemies)
         {
-            selectedCharacter = enemies[i];
-            selectedCharacter.SetSelected(true);
-            yield return new WaitForSeconds(0.2f); // 思考の間を0.5fから短縮
+            Character target = FindNearestPlayer(e);
+            if (target == null) continue;
 
-            Character target = FindNearestPlayer(selectedCharacter);
-            if (target != null)
+            // ★最善：隣接してたら移動せず先に殴る（斜めも含む）
+            if (IsAdjacent(e.position, target.position))
             {
-                Vector2Int nextPos = CalculateBestMovePos(selectedCharacter, target.position);
-
-                // 移動アニメーション
-                selectedCharacter.SetPosition(nextPos);
-                yield return new WaitForSeconds(0.25f); // 0.4fから短縮
-
-                // 攻撃範囲表示（一瞬見せる程度に変更）
-                highlighter.ShowAttackRange(selectedCharacter.position, 1);
-                yield return new WaitForSeconds(0.2f); // 0.4fから短縮
-
-                // 攻撃判定
-                if (Vector2Int.Distance(selectedCharacter.position, target.position) <= 1.1f)
-                {
-                    // 演出を待たずに即座にダメージ計算を実行
-                    target.Damage(selectedCharacter.AttackPower);
-
-                    if (target.IsDead)
-                    {
-                        charManager.RemoveCharacter(target.position);
-                    }
-
-                    // 被弾演出（赤くなる揺れ）の時間を少しだけ考慮して待機
-                    yield return new WaitForSeconds(0.2f);
-                }
+                target.Damage(e.AttackPower);
+                CM.RemoveDead();
+                yield return new WaitForSeconds(0.2f);
+                continue;
             }
 
-            yield return new WaitForSeconds(0.1f); // キャラ間の待機を0.4fから短縮
-            highlighter.ClearRange();
-            selectedCharacter.SetSelected(false);
+            Vector2Int next = CalculateBestMovePos(e, target.position);
+            e.SetPosition(next);
+
+            // Tween(0.3s)に合わせて少し待つ（移動が見た目上完了してから判定）
+            yield return new WaitForSeconds(0.35f);
+
+            // ★移動後も隣接なら攻撃（斜め含む）
+            if (IsAdjacent(e.position, target.position))
+            {
+                target.Damage(e.AttackPower);
+                CM.RemoveDead();
+            }
+
+            yield return new WaitForSeconds(0.2f);
         }
 
         isAiProcessing = false;
-        OnPlayerTurnEnd();
         phase = Phase.PlayerCharacterSelection;
-
-        // 次のターンのパネル表示
         yield return StartCoroutine(phasePanelUi.PanelAnim("PLAYER TURN"));
     }
 
-    // --- Helper Methods ---
+    // ★追加：斜め隣接も「射程1」として扱う（ローグライク向け）
+    bool IsAdjacent(Vector2Int a, Vector2Int b)
+    {
+        int dx = Mathf.Abs(a.x - b.x);
+        int dy = Mathf.Abs(a.y - b.y);
+        return dx <= 1 && dy <= 1 && (dx + dy) != 0;
+    }
+
+
     Character FindNearestPlayer(Character enemy)
     {
         Character nearest = null;
-        float minDst = float.MaxValue;
-        foreach (var c in charManager.characters)
+        float min = float.MaxValue;
+
+        foreach (var c in CM.characters)
         {
             if (c != null && !c.isEnemy && !c.IsDead)
             {
-                float dst = Vector2Int.Distance(enemy.position, c.position);
-                if (dst < minDst) { minDst = dst; nearest = c; }
+                float d = Vector2Int.Distance(enemy.position, c.position);
+                if (d < min)
+                {
+                    min = d;
+                    nearest = c;
+                }
             }
         }
         return nearest;
     }
 
-    Vector2Int CalculateBestMovePos(Character enemy, Vector2Int targetPos)
+    Vector2Int CalculateBestMovePos(Character enemy, Vector2Int target)
     {
-        // 1. 今の敵の移動力(moveRange)で実際に行ける全マスを取得（壁・他キャラ回避済み）
-        HashSet<Vector2Int> reachable = highlighter.ShowRange(enemy.position, enemy.moveRange);
+        HashSet<Vector2Int> range = highlighter.ShowRange(enemy.position, enemy.moveRange);
         highlighter.ClearRange();
 
-        Vector2Int bestPos = enemy.position;
-        float minStepCount = float.MaxValue; // 最短の「歩数」を保持
+        Vector2Int best = enemy.position;
+        float min = float.MaxValue;
 
-        // 2. 「実際に行けるマス」の中から、ターゲットへの【壁を避けた最短ルート】が最も近いマスを探す
-        foreach (var pos in reachable)
+        foreach (var p in range)
         {
-            // 他のキャラが既にいるマスは着地不可（自分自身はOK）
-            var occupant = charManager.GetCharacter(pos);
-            if (occupant != null && pos != enemy.position) continue;
+            // 目的地に他キャラがいたら除外（自分の現在地はOK）
+            if (CM.GetCharacter(p) != null && p != enemy.position) continue;
 
-            // 【ここが重要】直線距離(Vector2.Distance)ではなく、
-            // RangeHighlighterで作ったGetPath(経路探索)を使って「壁を避けた歩数」を数える
-            List<Vector3> path = highlighter.GetPath(pos, targetPos);
-
-            // ターゲットにたどり着くルートが見つかった場合
-            if (path != null && path.Count > 0)
+            float d = Vector2Int.Distance(p, target);
+            if (d < min)
             {
-                if (path.Count < minStepCount)
-                {
-                    minStepCount = path.Count;
-                    bestPos = pos;
-                }
-            }
-            else
-            {
-                // ルートが見つからない（壁で孤立している）場合は、
-                // 補助的に直線距離が近い方へ向かう（念のための処理）
-                float d = Vector2Int.Distance(pos, targetPos);
-                if (d < minStepCount) { minStepCount = d; bestPos = pos; }
+                min = d;
+                best = p;
             }
         }
-        return bestPos;
+        return best;
     }
 
-    // --- UI Events ---
+    void FinishAction()
+    {
+        highlighter.ClearRange();
+        selectedCharacter?.SetSelected(false);
+
+        movingCharacter = null;
+        selectedCharacter = null;
+
+        actionCommandUi?.Show(false);
+        phase = Phase.EnemyTurn;
+    }
+
+    void CancelSelection()
+    {
+        selectedCharacter?.SetSelected(false);
+        movingCharacter?.SetSelected(false);
+
+        selectedCharacter = null;
+        movingCharacter = null;
+
+        highlighter.ClearRange();
+        currentMovableRange.Clear();
+
+        actionCommandUi?.Show(false);
+        phase = Phase.PlayerCharacterSelection;
+    }
+
     public void OnAttackButton()
     {
-        // 現在操作中のキャラを特定
-        Character activeChar = (movingCharacter != null) ? movingCharacter : selectedCharacter;
-        if (activeChar == null) return;
+        if (movingCharacter == null) return;
 
-        // ★重要：ここで一旦 movingCharacter に確保（この位置で行動することを仮定）
-        movingCharacter = activeChar;
-
-        if (actionCommandUi != null) actionCommandUi.Show(false);
-
-        // 攻撃範囲を表示（射程1）
+        actionCommandUi?.Show(false);
         highlighter.ShowAttackRange(movingCharacter.position, 1);
         phase = Phase.PlayerCharacterTargetSelection;
     }
 
     public void OnWaitButton()
     {
-        // 移動前なら selectedCharacter、移動後なら movingCharacter を使う
-        Character activeChar = (movingCharacter != null) ? movingCharacter : selectedCharacter;
+        if (movingCharacter == null) return;
 
-        if (activeChar == null) return;
-
-        Debug.Log($"{activeChar.name} が待機しました");
-
-        // 変数を同期させてから終了処理へ
-        movingCharacter = activeChar;
-
-        if (actionCommandUi != null) actionCommandUi.Show(false);
-        highlighter.ClearRange();
-
-        FinishCharacterAction();
-    }
-
-    void OnPlayerTurnEnd()
-    {
-        Debug.Log("敵のターン");
-        phase = Phase.EnemyCharacterSelection;
-        // 相手のターンなのでコマンド非表示
-        if (actionCommandUi != null) actionCommandUi.Show(false);
-    }
-
-    void FinishCharacterAction()
-    {
-        highlighter.ClearRange();
-
-        // 階段判定
-        if (movingCharacter != null)
+        // ★階段の上なら次階層へ
+        if (mapData != null && movingCharacter.position == mapData.StairsPos)
         {
-            Vector3Int cellPos = new Vector3Int(movingCharacter.position.x, movingCharacter.position.y, 0);
-            if (mapData.tilemap.GetTile(cellPos) == mapData.stairTile)
-            {
-                movingCharacter.SetSelected(false);
-                DungeonManager.Instance.NextFloor();
-                return; // 以降のターン処理を中断してリロード
-            }
-            movingCharacter.SetSelected(false);
+            StartCoroutine(GoNextFloorRoutine());
+            return;
         }
 
-        if (selectedCharacter != null) selectedCharacter.SetSelected(false);
-        movingCharacter = null;
-        selectedCharacter = null;
-        OnPlayerTurnEnd();
+        FinishAction();
     }
-
-    void CancelSelection()
+    IEnumerator GoNextFloorRoutine()
     {
-        // ★キャンセル時も確実に白に戻す
-        if (selectedCharacter != null) selectedCharacter.SetSelected(false);
-        if (movingCharacter != null) movingCharacter.SetSelected(false);
+        if (isAiProcessing) yield break;
+        isAiProcessing = true;
 
+        actionCommandUi?.Show(false);
         highlighter.ClearRange();
         currentMovableRange.Clear();
-        selectedCharacter = null;
-        movingCharacter = null;
 
-        // ★追加：UIも隠す
-        if (actionCommandUi != null) actionCommandUi.Show(false);
+        // 次階層生成（あなたのDungeonManager実装に合わせる）
+        DungeonManager.Instance.currentFloor += 1;
+        mapData.GenerateDungeon(); // ←既に中でSpawn & ResetPhaseForNextFloorしてるのでOK
 
-        phase = Phase.PlayerCharacterSelection;
+        // mapData.GenerateDungeon() の最後で gm.ResetPhaseForNextFloor() を呼んでるので、
+        // ここではisAiProcessingだけ戻す
+        isAiProcessing = false;
     }
 
-    // 敵キャラ選択・移動（コルーチン側で統合処理しているため、フェーズ呼び出し用）
-    void EnemyCharacterSelection() { }
-    void EnemyCharacterMoveSelection() { }
 
     public void ResetPhaseForNextFloor()
     {
         phase = Phase.PlayerCharacterSelection;
         isAiProcessing = false;
+
         selectedCharacter = null;
         movingCharacter = null;
 
-        if (actionCommandUi != null) actionCommandUi.Show(false);
-        if (highlighter != null) highlighter.ClearRange();
+        actionCommandUi?.Show(false);
+        highlighter.ClearRange();
 
-        // 階層移動後に再度パネルを出す
-        if (phasePanelUi != null) StartCoroutine(phasePanelUi.PanelAnim("PLAYER TURN"));
+        StartCoroutine(phasePanelUi.PanelAnim("PLAYER TURN"));
     }
+
 }
