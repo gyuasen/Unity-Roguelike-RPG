@@ -13,7 +13,8 @@ public class GameManager : MonoBehaviour
         PlayerCharacterMoveSelection,
         PlayerCharacterCommandSelection,
         PlayerCharacterTargetSelection,
-        EnemyTurn
+        EnemyTurn,
+        EnemyInfoView // ★追加: 敵の情報を見ているフェーズ
     }
 
     [SerializeField] Phase phase;
@@ -55,6 +56,9 @@ public class GameManager : MonoBehaviour
         {
             if (cursorVisual != null) cursorVisual.gameObject.SetActive(true);
             UpdateCursorPosition();
+
+            // ★追加：敵ホバー時の範囲表示
+            HandleEnemyHover();
 
             if (Input.GetMouseButtonDown(0))
             {
@@ -99,6 +103,9 @@ public class GameManager : MonoBehaviour
             case Phase.PlayerCharacterSelection:
                 SelectCharacter();
                 break;
+            case Phase.EnemyInfoView: // ★追加: 敵表示中にもう一度クリックしたらキャンセル
+                CancelSelection();
+                break;
             case Phase.PlayerCharacterMoveSelection:
                 SelectMove();
                 break;
@@ -113,20 +120,35 @@ public class GameManager : MonoBehaviour
         Vector2Int pos = GetMouseGridPos();
         Character c = CM.GetCharacter(pos);
 
-        if (c != null && !c.isEnemy)
+        if (c != null)
         {
-            selectedCharacter = c;
-            movingCharacter = c;
-            selectedCharacter.SetSelected(true);
+            if (!c.isEnemy)
+            {
+                // --- プレイヤー選択（既存通り） ---
+                selectedCharacter = c;
+                movingCharacter = c;
+                selectedCharacter.SetSelected(true);
+                hasMoved = false;
+                currentMovableRange = highlighter.ShowRange(c.position, c.moveRange);
+                phase = Phase.PlayerCharacterMoveSelection;
+                actionCommandUi?.Show(true);
+            }
+            else
+            {
+                // --- ★追加: 敵を選択した時の処理 ---
+                highlighter.ClearRange();
+                // 移動範囲を表示
+                highlighter.ShowRange(c.position, c.moveRange);
+                // 攻撃範囲（赤）を重ねて表示
+                // ※RangeHighlighter.cs の ShowAttackRange 内にある ClearRange() を消しておく必要があります
+                highlighter.ShowAttackRange(c.position, 1);
 
-            hasMoved = false; // ★追加：新規選択時は移動していない状態にする
-
-            currentMovableRange = highlighter.ShowRange(c.position, c.moveRange);
-            phase = Phase.PlayerCharacterMoveSelection;
-            actionCommandUi?.Show(true);
+                c.SetSelected(true);
+                selectedCharacter = c; // 敵を選択中として保持
+                phase = Phase.EnemyInfoView;
+            }
         }
     }
-
     void SelectMove()
     {
         if (selectedCharacter == null)
@@ -397,5 +419,27 @@ public class GameManager : MonoBehaviour
         highlighter.ClearRange();
 
         StartCoroutine(phasePanelUi.PanelAnim("PLAYER TURN"));
+    }
+
+    // ★新規メソッド：敵の上にマウスがあるときだけ範囲を表示
+    void HandleEnemyHover()
+    {
+        // キャラを選択中の時は、自分の移動・攻撃範囲の表示を優先するため処理しない
+        if (phase != Phase.PlayerCharacterSelection) return;
+
+        Vector2Int gridPos = GetMouseGridPos();
+        Character c = CM.GetCharacter(gridPos);
+
+        if (c != null && c.isEnemy && !c.IsDead)
+        {
+            // 移動範囲（青）と攻撃範囲（赤）を重ねて表示
+            highlighter.ShowRange(c.position, c.moveRange);
+            highlighter.ShowAttackRange(c.position, 1);
+        }
+        else
+        {
+            // 敵からマウスが外れたら表示をクリア
+            highlighter.ClearRange();
+        }
     }
 }
