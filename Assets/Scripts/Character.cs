@@ -1,5 +1,7 @@
-﻿using UnityEngine;
-using DG.Tweening;
+﻿using DG.Tweening;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
 
 public class Character : MonoBehaviour
 {
@@ -130,5 +132,14 @@ public class Character : MonoBehaviour
         {
             gameObject.SetActive(false);
         });
+    }
+
+    public IEnumerator MoveAlongPath(List<Vector3> path)
+    {
+        foreach (var point in path)
+        {
+            // 次のマスまで0.1秒などで移動（スピードはお好みで）
+            yield return transform.DOMove(point, 0.1f).SetEase(Ease.Linear).WaitForCompletion();
+        }
     }
 }

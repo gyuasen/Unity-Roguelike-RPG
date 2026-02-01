@@ -276,7 +276,6 @@ public class GameManager : MonoBehaviour
         return dx <= 1 && dy <= 1 && (dx + dy) != 0;
     }
 
-
     Character FindNearestPlayer(Character enemy)
     {
         Character nearest = null;
@@ -384,7 +383,6 @@ public class GameManager : MonoBehaviour
         mapData.GenerateDungeon();
 
         isAiProcessing = false;
-
     }
 
     public void ResetPhaseForNextFloor()
