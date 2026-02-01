@@ -17,6 +17,9 @@ public class Character : MonoBehaviour
     public int moveRange = 3;
     public bool isEnemy;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip deathSe; // ★死亡時のSEクリップ
+
     public Vector2Int position => positionInt;
 
     // GameManager互換
@@ -111,6 +114,17 @@ public class Character : MonoBehaviour
         }
 
         transform.DOKill();
+
+        // ★追加：死亡SEの再生
+        // PlayClipAtPoint を使うと、オブジェクトが消えても指定座標で音が鳴り続けます
+        if (deathSe != null)
+        {
+            // カメラの座標（リスナーのすぐ近く）で鳴らすことで減衰を防ぎます
+            Vector3 camPos = Camera.main != null ? Camera.main.transform.position : transform.position;
+            // 第3引数にボリューム（1.0fが最大）を指定
+            AudioSource.PlayClipAtPoint(deathSe, camPos, 1.0f);
+        }
+
         transform.DOScale(Vector3.zero, 0.3f).OnComplete(() =>
         {
             gameObject.SetActive(false);

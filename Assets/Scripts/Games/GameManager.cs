@@ -31,6 +31,7 @@ public class GameManager : MonoBehaviour
     Character selectedCharacter;
     Character movingCharacter;
     HashSet<Vector2Int> currentMovableRange = new();
+    bool hasMoved = false; // ★追加：移動済みフラグ
 
     bool isAiProcessing = false;
 
@@ -109,26 +110,18 @@ public class GameManager : MonoBehaviour
 
     void SelectCharacter()
     {
-        Debug.Log($"[GM] CM.Instance id = {CharactersManager.Instance.GetInstanceID()}");
-
         Vector2Int pos = GetMouseGridPos();
         Character c = CM.GetCharacter(pos);
-        Debug.Log($"clicked={c?.name} enemy={c?.isEnemy} dead={c?.IsDead} status={(c != null ? c.GetComponent<PlayerStatus>() : null)}");
-        if (c != null)
-        {
-            var ps = c.GetComponent<PlayerStatus>();
-            if (ps != null) Debug.Log($"PlayerStatus HP={ps.CurrentHP}/{ps.MaxHP} baseHP? (inspector)");
-        }
-
-
 
         if (c != null && !c.isEnemy)
         {
             selectedCharacter = c;
+            movingCharacter = c;
             selectedCharacter.SetSelected(true);
 
-            currentMovableRange = highlighter.ShowRange(c.position, c.moveRange);
+            hasMoved = false; // ★追加：新規選択時は移動していない状態にする
 
+            currentMovableRange = highlighter.ShowRange(c.position, c.moveRange);
             phase = Phase.PlayerCharacterMoveSelection;
             actionCommandUi?.Show(true);
         }
@@ -143,31 +136,47 @@ public class GameManager : MonoBehaviour
         }
 
         Vector2Int pos = GetMouseGridPos();
-        Character occupant = CM.GetCharacter(pos);
 
-        // 床判定
+        // ★足元（自分の現在地）をクリックした場合は、移動せずそのままコマンド選択へ
+        if (pos == selectedCharacter.position)
+        {
+            hasMoved = true;
+            highlighter.ClearRange();
+            currentMovableRange.Clear();
+            StartCoroutine(WaitMove());
+            return;
+        }
+
+        // --- ここから移動先(自分以外)の判定 ---
+
+        // 1. 床判定（マップデータに基づく）
         if (mapData.GetTileAt(new Vector3Int(pos.x, pos.y, 0)) != 1)
         {
+            // 範囲外をクリックした場合は選択をキャンセルして初期状態に戻す
             CancelSelection();
             return;
         }
 
-        // 範囲判定
+        // 2. 移動範囲判定（BFSで算出した範囲に含まれるか）
         if (!currentMovableRange.Contains(pos))
         {
             CancelSelection();
             return;
         }
 
-        // 他キャラがいたら不可
-        if (occupant != null && occupant != selectedCharacter)
+        // 3. ★修正：他キャラがいたら不可（自分自身ではない ＝ 他の誰かがいる）
+        Character occupant = CM.GetCharacter(pos);
+        if (occupant != null)
         {
-            Debug.Log("そのマスには他のキャラがいます");
+            // 自分以外の誰かがいる場合は移動を受け付けない
+            Debug.Log($"{occupant.name} がいるので移動できません");
             return;
         }
 
+        // 全てのチェックを通過したら移動実行
         movingCharacter = selectedCharacter;
         movingCharacter.SetPosition(pos);
+        hasMoved = true;
 
         highlighter.ClearRange();
         currentMovableRange.Clear();
@@ -184,11 +193,7 @@ public class GameManager : MonoBehaviour
 
     void SelectTarget()
     {
-        if (movingCharacter == null)
-        {
-            CancelSelection();
-            return;
-        }
+        if (movingCharacter == null) { CancelSelection(); return; }
 
         Vector2Int pos = GetMouseGridPos();
         Character target = CM.GetCharacter(pos);
@@ -201,12 +206,22 @@ public class GameManager : MonoBehaviour
         }
         else
         {
-            // ★攻撃キャンセル → コマンド選択に戻す（移動には戻さない）
             highlighter.ClearRange();
-            phase = Phase.PlayerCharacterCommandSelection;
-            actionCommandUi?.Show(true);
-        }
 
+            // ★修正：フラグで判定。まだ移動していない場合のみ移動選択へ戻す
+            if (!hasMoved)
+            {
+                currentMovableRange = highlighter.ShowRange(movingCharacter.position, movingCharacter.moveRange);
+                phase = Phase.PlayerCharacterMoveSelection;
+                actionCommandUi?.Show(true);
+            }
+            else
+            {
+                // 移動済みの場合は、コマンドUIだけ出して待機か攻撃を選ばせる
+                phase = Phase.PlayerCharacterCommandSelection;
+                actionCommandUi?.Show(true);
+            }
+        }
     }
 
     IEnumerator EnemyTurnRoutine()
@@ -354,6 +369,7 @@ public class GameManager : MonoBehaviour
 
         FinishAction();
     }
+
     IEnumerator GoNextFloorRoutine()
     {
         if (isAiProcessing) yield break;
@@ -363,15 +379,13 @@ public class GameManager : MonoBehaviour
         highlighter.ClearRange();
         currentMovableRange.Clear();
 
-        // 次階層生成（あなたのDungeonManager実装に合わせる）
+        // 次階層生成
         DungeonManager.Instance.currentFloor += 1;
-        mapData.GenerateDungeon(); // ←既に中でSpawn & ResetPhaseForNextFloorしてるのでOK
+        mapData.GenerateDungeon();
 
-        // mapData.GenerateDungeon() の最後で gm.ResetPhaseForNextFloor() を呼んでるので、
-        // ここではisAiProcessingだけ戻す
         isAiProcessing = false;
-    }
 
+    }
 
     public void ResetPhaseForNextFloor()
     {
@@ -386,5 +400,4 @@ public class GameManager : MonoBehaviour
 
         StartCoroutine(phasePanelUi.PanelAnim("PLAYER TURN"));
     }
-
 }
