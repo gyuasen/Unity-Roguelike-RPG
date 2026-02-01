@@ -10,7 +10,7 @@ public class Character : MonoBehaviour
     [SerializeField] private int at = 10;
 
     [Header("Optional: Player Status (player only)")]
-    [SerializeField] private PlayerStatus status; // 任意（無くても GetComponent で拾う）
+    [SerializeField] private PlayerStatus status; // ← 手動で外部参照しない
 
     [Header("Grid Position")]
     [SerializeField] private Vector2Int positionInt;
@@ -25,32 +25,23 @@ public class Character : MonoBehaviour
     public Vector2Int position => positionInt;
 
     // GameManager互換
-    public int AttackPower
-    {
-        get
-        {
-            var ps = status != null ? status : GetComponent<PlayerStatus>();
-            return (ps != null) ? ps.Attack : at;
-        }
-    }
+    public int AttackPower => (status != null) ? status.Attack : at;
+    public bool IsDead => (status != null) ? status.IsDead : (hp <= 0);
 
-    public bool IsDead
-    {
-        get
-        {
-            var ps = status != null ? status : GetComponent<PlayerStatus>();
-            return (ps != null) ? ps.IsDead : (hp <= 0);
-        }
-    }
+    // ★追加：ドロップ多重発火防止
+    private bool diedOnce = false;
 
     private void Awake()
     {
-        // ここは保険。Spawnerで isEnemy を Awake後に変える場合があるので、
-        // Damage時に GetComponent で再取得する設計にしている。
+        // ★プレイヤーなら「自分に付いてる PlayerStatus」を自動取得
         if (!isEnemy)
+        {
             status = GetComponent<PlayerStatus>();
+        }
         else
+        {
             status = null;
+        }
     }
 
     public void SetPosition(Vector2Int newPos)
@@ -80,15 +71,13 @@ public class Character : MonoBehaviour
     {
         if (value <= 0) return;
 
-        // ★最重要：PlayerStatusが付いているなら必ずこちらを使う
-        var ps = status != null ? status : GetComponent<PlayerStatus>();
-
-        if (ps != null)
+        // ===== プレイヤー（PlayerStatusあり） =====
+        if (status != null)
         {
-            ps.TakeDamage(value); // ← OnStatusChanged が発火するので UI が更新される
+            status.TakeDamage(value);
             PlayHitFx();
 
-            if (ps.IsDead) Die();
+            if (status.IsDead) Die();
             return;
         }
 
@@ -116,6 +105,16 @@ public class Character : MonoBehaviour
 
     private void Die()
     {
+        // ★多重発火防止（攻撃判定が複数回走った時でもドロップ1回にする）
+        if (diedOnce) return;
+        diedOnce = true;
+
+        // ★敵だけドロップ処理
+        if (isEnemy && DropManager.Instance != null)
+        {
+            DropManager.Instance.OnEnemyKilled(this);
+        }
+
         transform.DOKill();
 
         // ★追加：死亡SEの再生

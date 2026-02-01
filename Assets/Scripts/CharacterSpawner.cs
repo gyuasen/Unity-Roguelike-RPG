@@ -57,6 +57,14 @@ public class CharacterSpawner : MonoBehaviour
             if (c != null)
             {
                 c.isEnemy = isEnemy;
+                if (!isEnemy)
+                {
+                    var ps = c.GetComponent<PlayerStatus>();
+                    var iup = FindFirstObjectByType<ItemUseProcessor>();
+                    if (ps != null && iup != null)
+                        iup.SetPlayer(ps);
+                }
+
 
                 // 1) Ç‹Ç∏èuä‘îzíu
                 c.SetPositionInstant(new Vector2Int(p.x, p.y));
