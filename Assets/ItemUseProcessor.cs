@@ -4,12 +4,20 @@ using System;
 public class ItemUseProcessor : MonoBehaviour
 {
     [SerializeField] private ItemDataSO itemDataSO;
-    [SerializeField] private PlayerStatus playerStatus;
 
     public event Action<string> OnItemEffectMessage;
+    // Åö í«â¡ÅEèCê≥
+    private PlayerStatus playerStatus;
+
+    public void SetPlayer(PlayerStatus ps)
+    {
+        playerStatus = ps;
+    }
+
 
     public bool UseItem(int itemID)
     {
+        Debug.Log($"[IUP] UseItem itemID={itemID}");
         if (itemID == 0) return false;
 
         var data = itemDataSO.GetItemByID(itemID);

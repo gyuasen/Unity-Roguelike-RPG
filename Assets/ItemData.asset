@@ -24,104 +24,20 @@ MonoBehaviour:
     itemName: "\u925B"
     effect: "\u79FB\u52D5\u4F4E\u4E0B"
     rarity: 0
-    healAmount: 0
+    healAmount: 12
     attackBuffAmount: 0
     buffDuration: 0
   - itemID: 3
     itemName: "\u85AC\u8349"
     effect: "\u4F53\u529B\u3092\u56DE\u5FA9\u3059\u308B\u300E\u5C0F\u300F"
     rarity: 0
-    healAmount: 0
+    healAmount: 10
     attackBuffAmount: 0
     buffDuration: 0
   - itemID: 4
     itemName: "\u85AC\u8349"
     effect: "\u4F53\u529B\u3092\u56DE\u5FA9\u3059\u308B\u300E\u5C0F\u300F"
     rarity: 0
-    healAmount: 0
-    attackBuffAmount: 0
-    buffDuration: 0
-  - itemID: 5
-    itemName: "\u85AC\u8349"
-    effect: "\u4F53\u529B\u3092\u56DE\u5FA9\u3059\u308B\u300E\u5C0F\u300F"
-    rarity: 0
-    healAmount: 0
-    attackBuffAmount: 0
-    buffDuration: 0
-  - itemID: 6
-    itemName: "\u85AC\u8349"
-    effect: "\u4F53\u529B\u3092\u56DE\u5FA9\u3059\u308B\u300E\u5C0F\u300F"
-    rarity: 0
-    healAmount: 0
-    attackBuffAmount: 0
-    buffDuration: 0
-  - itemID: 7
-    itemName: "\u85AC\u8349"
-    effect: "\u4F53\u529B\u3092\u56DE\u5FA9\u3059\u308B\u300E\u5C0F\u300F"
-    rarity: 0
-    healAmount: 0
-    attackBuffAmount: 0
-    buffDuration: 0
-  - itemID: 0
-    itemName: "\u85AC\u8349"
-    effect: "\u4F53\u529B\u3092\u56DE\u5FA9\u3059\u308B\u300E\u5C0F\u300F"
-    rarity: 0
-    healAmount: 0
-    attackBuffAmount: 0
-    buffDuration: 0
-  - itemID: 0
-    itemName: "\u85AC\u8349"
-    effect: "\u4F53\u529B\u3092\u56DE\u5FA9\u3059\u308B\u300E\u5C0F\u300F"
-    rarity: 0
-    healAmount: 0
-    attackBuffAmount: 0
-    buffDuration: 0
-  - itemID: 0
-    itemName: "\u85AC\u8349"
-    effect: "\u4F53\u529B\u3092\u56DE\u5FA9\u3059\u308B\u300E\u5C0F\u300F"
-    rarity: 0
-    healAmount: 0
-    attackBuffAmount: 0
-    buffDuration: 0
-  - itemID: 0
-    itemName: "\u85AC\u8349"
-    effect: "\u4F53\u529B\u3092\u56DE\u5FA9\u3059\u308B\u300E\u5C0F\u300F"
-    rarity: 0
-    healAmount: 0
-    attackBuffAmount: 0
-    buffDuration: 0
-  - itemID: 0
-    itemName: "\u85AC\u8349"
-    effect: "\u4F53\u529B\u3092\u56DE\u5FA9\u3059\u308B\u300E\u5C0F\u300F"
-    rarity: 0
-    healAmount: 0
-    attackBuffAmount: 0
-    buffDuration: 0
-  - itemID: 0
-    itemName: "\u85AC\u8349"
-    effect: "\u4F53\u529B\u3092\u56DE\u5FA9\u3059\u308B\u300E\u5C0F\u300F"
-    rarity: 0
-    healAmount: 0
-    attackBuffAmount: 0
-    buffDuration: 0
-  - itemID: 0
-    itemName: "\u85AC\u8349"
-    effect: "\u4F53\u529B\u3092\u56DE\u5FA9\u3059\u308B\u300E\u5C0F\u300F"
-    rarity: 0
-    healAmount: 0
-    attackBuffAmount: 0
-    buffDuration: 0
-  - itemID: 0
-    itemName: "\u85AC\u8349"
-    effect: "\u4F53\u529B\u3092\u56DE\u5FA9\u3059\u308B\u300E\u5C0F\u300F"
-    rarity: 0
-    healAmount: 0
-    attackBuffAmount: 0
-    buffDuration: 0
-  - itemID: 0
-    itemName: "\u85AC\u8349"
-    effect: "\u4F53\u529B\u3092\u56DE\u5FA9\u3059\u308B\u300E\u5C0F\u300F"
-    rarity: 0
-    healAmount: 0
+    healAmount: 21
     attackBuffAmount: 0
     buffDuration: 0

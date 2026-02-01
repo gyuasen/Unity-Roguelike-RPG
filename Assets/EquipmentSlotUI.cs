@@ -18,21 +18,42 @@ public class EquipmentDropdownUI : MonoBehaviour
 
     private void OnEnable()
     {
-        inventory.OnInventoryChanged += Refresh;
+        AutoBindToCurrentPlayer();
+
+        if (inventory != null)
+            inventory.OnInventoryChanged += Refresh;
 
         if (playerEquipment != null)
-            playerEquipment.OnEquipmentChanged += Refresh; 
+            playerEquipment.OnEquipmentChanged += Refresh;
 
         Refresh();
     }
 
     private void OnDisable()
     {
-        inventory.OnInventoryChanged -= Refresh;
+        if (inventory != null)
+            inventory.OnInventoryChanged -= Refresh;
 
         if (playerEquipment != null)
-            playerEquipment.OnEquipmentChanged -= Refresh; 
+            playerEquipment.OnEquipmentChanged -= Refresh;
     }
+    private void AutoBindToCurrentPlayer()
+    {
+        var ps = PlayerRuntime.CurrentStatus;
+        if (ps == null) return;
+
+        // 同じプレイヤー（クローン）から取る
+        playerEquipment = ps.GetComponent<PlayerEquipment>();
+
+        // Inventoryの置き場が「プレイヤーに付いてる」想定ならこれ
+        var invOnPlayer = ps.GetComponent<PlayerEquipmentInventory>();
+        if (invOnPlayer != null) inventory = invOnPlayer;
+
+        // もし Inventory が別オブジェクト（管理オブジェクト）にあるなら Find で拾う
+        if (inventory == null)
+            inventory = Object.FindFirstObjectByType<PlayerEquipmentInventory>();
+    }
+
 
 
     // ================================

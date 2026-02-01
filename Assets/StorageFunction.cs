@@ -31,6 +31,7 @@ public class StorageFunction : MonoBehaviour
 
     public void UseItem(int index)
     {
+        Debug.Log($"[Storage] UseItem index={index}");
         if (index < 0 || index >= itemFunction.Length)
             return;
 
