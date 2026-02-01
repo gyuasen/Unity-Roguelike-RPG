@@ -64,7 +64,6 @@
     <Compile Include="Assets\ItemDataSO.cs" />
     <Compile Include="Assets\EquipmentTest.cs" />
     <Compile Include="Assets\StatusUI.cs" />
-    <Compile Include="Assets\DropManager..cs" />
     <Compile Include="Assets\Scripts\UI\PhasePanelUi.cs" />
     <Compile Include="Assets\EquipmentInstance.cs" />
     <Compile Include="Assets\Scripts\PlayerRuntime.cs" />
@@ -76,7 +75,6 @@
     <Compile Include="Assets\Scripts\DungeonManager.cs" />
     <Compile Include="Assets\StorageFunction.cs" />
     <Compile Include="Assets\Scripts\CharacterSpawner.cs" />
-    <Compile Include="Assets\EnemyDropper.cs" />
     <Compile Include="Assets\PlayerEquipmentInventory.cs" />
     <Compile Include="Assets\PlayerStatus.cs" />
     <Compile Include="Assets\Scripts\RangeHighlighter.cs" />
@@ -87,7 +85,6 @@
     <Compile Include="Assets\test.cs" />
     <Compile Include="Assets\EquipmentSlotUI.cs" />
     <Compile Include="Assets\Scripts\UI\ActionCommandUi.cs" />
-    <Compile Include="Assets\EnemyDropTableSO.cs" />
     <Compile Include="Assets\Scripts\Mapcreate.cs" />
     <Compile Include="Assets\ItemUseProcessor.cs" />
     <Compile Include="Assets\EquipmentDataSO.cs" />
