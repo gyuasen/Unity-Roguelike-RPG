@@ -798,6 +798,32 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6858497370713905232, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
   m_PrefabInstance: {fileID: 2479414045368882509}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &809239619
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 809239614}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d89024c800d8231448a7085f5a6bd17e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  equipment: {fileID: 0}
+  equipmentDataSO: {fileID: 0}
+  level: 1
+  currentExp: 0
+  expToNextLevel: 100
+  baseHP: 20
+  baseMP: 0
+  baseAttack: 10
+  baseDefense: 0
+  baseCritical: 0
+  baseEvasion: 0
+  currentHP: 0
+  currentMP: 0
+  attackBuff: 0
 --- !u!1 &823620547
 GameObject:
   m_ObjectHideFlags: 0
@@ -2606,7 +2632,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8607004620756034873, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
       propertyPath: hp
-      value: 1
+      value: 10000
       objectReference: {fileID: 0}
     - target: {fileID: 8607004620756034873, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
       propertyPath: moveRange
@@ -2619,7 +2645,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4618746133862032065, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 809239619}
   m_SourcePrefab: {fileID: 100100000, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
 --- !u!1001 &8257233080587118019
 PrefabInstance:
@@ -2679,7 +2708,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5257959876856761521, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
       propertyPath: baseHP
-      value: 1
+      value: 1000
       objectReference: {fileID: 0}
     - target: {fileID: 6600769500790041290, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
       propertyPath: m_Name
