@@ -19,6 +19,9 @@ public class Character : MonoBehaviour
     public int moveRange = 3;
     public bool isEnemy;
 
+    [Header("Stats")]
+    public int attackRange = 1; // デフォルトは1（隣接）
+
     [Header("Audio")]
     [SerializeField] private AudioClip deathSe; // ★死亡時のSEクリップ
 

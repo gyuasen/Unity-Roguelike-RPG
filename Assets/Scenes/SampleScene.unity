@@ -2612,6 +2612,10 @@ PrefabInstance:
       propertyPath: moveRange
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 8607004620756034873, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
+      propertyPath: attackRange
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

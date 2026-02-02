@@ -260,8 +260,8 @@ public class GameManager : MonoBehaviour
             Character target = FindNearestPlayer(e);
             if (target == null) continue;
 
-            // ★最善：隣接してたら移動せず先に殴る（斜めも含む）
-            if (IsAdjacent(e.position, target.position))
+            // ★修正点1: 移動前に射程内かチェック（Distanceを使用）
+            if (GetDistance(e.position, target.position) <= e.attackRange)
             {
                 target.Damage(e.AttackPower);
                 CM.RemoveDead();
@@ -275,8 +275,8 @@ public class GameManager : MonoBehaviour
             // Tween(0.3s)に合わせて少し待つ（移動が見た目上完了してから判定）
             yield return new WaitForSeconds(0.35f);
 
-            // ★移動後も隣接なら攻撃（斜め含む）
-            if (IsAdjacent(e.position, target.position))
+            // ★修正点2: 移動後に射程内かチェック
+            if (GetDistance(e.position, target.position) <= e.attackRange)
             {
                 target.Damage(e.AttackPower);
                 CM.RemoveDead();
@@ -290,12 +290,14 @@ public class GameManager : MonoBehaviour
         yield return StartCoroutine(phasePanelUi.PanelAnim("PLAYER TURN"));
     }
 
-    // ★追加：斜め隣接も「射程1」として扱う（ローグライク向け）
-    bool IsAdjacent(Vector2Int a, Vector2Int b)
+    // ★追加: 距離計算用のヘルパー
+    int GetDistance(Vector2Int a, Vector2Int b)
     {
-        int dx = Mathf.Abs(a.x - b.x);
-        int dy = Mathf.Abs(a.y - b.y);
-        return dx <= 1 && dy <= 1 && (dx + dy) != 0;
+        // マンハッタン距離（上下左右のみ）ならこれ
+        return Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
+
+        // チェビシェフ距離（斜めも1歩なら）
+        //return Mathf.Max(Mathf.Abs(a.x - b.x), Mathf.Abs(a.y - b.y));
     }
 
     Character FindNearestPlayer(Character enemy)
@@ -324,17 +326,36 @@ public class GameManager : MonoBehaviour
         highlighter.ClearRange();
 
         Vector2Int best = enemy.position;
-        float min = float.MaxValue;
+
+        // 距離の評価値を「理想の距離」との差で決める
+        float bestScore = float.MaxValue;
 
         foreach (var p in range)
         {
             // 目的地に他キャラがいたら除外（自分の現在地はOK）
-            if (CM.GetCharacter(p) != null && p != enemy.position) continue;
+            if (CharactersManager.Instance.GetCharacter(p) != null && p != enemy.position) continue;
 
-            float d = Vector2Int.Distance(p, target);
-            if (d < min)
+            int distToTarget = GetDistance(p, target);
+
+            float score;
+            if (distToTarget <= enemy.attackRange)
             {
-                min = d;
+                // --- 射程内の場合 ---
+                // 射程内なら、できるだけ遠く（最大射程付近）にいたい
+                // スコア = |現在の距離 - 最大射程| (0に近いほど良い)
+                score = Mathf.Abs(distToTarget - enemy.attackRange);
+            }
+            else
+            {
+                // --- 射程外の場合 ---
+                // まだ届かないなら、とりあえず一番近づく
+                // 射程内に入った時のスコアより悪くなるように下限を底上げする
+                score = distToTarget + 100;
+            }
+
+            if (score < bestScore)
+            {
+                bestScore = score;
                 best = p;
             }
         }
@@ -371,9 +392,10 @@ public class GameManager : MonoBehaviour
     public void OnAttackButton()
     {
         if (movingCharacter == null) return;
-
         actionCommandUi?.Show(false);
-        highlighter.ShowAttackRange(movingCharacter.position, 1);
+
+        // 自分の射程を表示
+        highlighter.ShowAttackRange(movingCharacter.position, movingCharacter.attackRange);
         phase = Phase.PlayerCharacterTargetSelection;
     }
 
@@ -430,11 +452,12 @@ public class GameManager : MonoBehaviour
         Vector2Int gridPos = GetMouseGridPos();
         Character c = CM.GetCharacter(gridPos);
 
+        // 敵ホバー時の表示を固有射程に対応
         if (c != null && c.isEnemy && !c.IsDead)
         {
-            // 移動範囲（青）と攻撃範囲（赤）を重ねて表示
             highlighter.ShowRange(c.position, c.moveRange);
-            highlighter.ShowAttackRange(c.position, 1);
+            // 1固定だったのを c.attackRange に変更
+            highlighter.ShowAttackRange(c.position, c.attackRange);
         }
         else
         {
