@@ -75,7 +75,7 @@ public class RangeHighlighter : MonoBehaviour
 
     public void ShowAttackRange(Vector2Int startPos, int range)
     {
-        ClearRange();
+        //ClearRange();
 
         HashSet<Vector2Int> attackTiles = GetReachableTiles(startPos, range);
         Color attackColor = new Color(1f, 0f, 0f, 0.5f);
