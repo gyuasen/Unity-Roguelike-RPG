@@ -222,7 +222,28 @@ public class GameManager : MonoBehaviour
 
         if (target != null && target.isEnemy)
         {
-            target.Damage(movingCharacter.AttackPower);
+            var attackerStatus = movingCharacter != null ? movingCharacter.GetComponent<PlayerStatus>() : null;
+            var targetStatus = target != null ? target.GetComponent<PlayerStatus>() : null;
+
+            int atk = movingCharacter.AttackPower;
+
+            // 攻撃側がPlayerStatus持ってる時だけCRIT使う（敵は0）
+            float critRate = attackerStatus != null ? attackerStatus.CriticalRate : 0f;
+            float critDmg = attackerStatus != null ? attackerStatus.CriticalDamage : 0f;
+
+            // ★A方針：ターゲットがPlayerStatusを持つ場合だけDEF/CRIT計算
+            if (targetStatus != null)
+            {
+                bool isCrit;
+                int finalDamage = targetStatus.CalculateDamageTaken(atk, critRate, critDmg, out isCrit);
+                target.Damage(finalDamage);
+            }
+            else
+            {
+                target.Damage(atk);
+            }
+
+
             CM.RemoveDead();
             FinishAction();
         }
@@ -263,7 +284,24 @@ public class GameManager : MonoBehaviour
             // ★修正点1: 移動前に射程内かチェック（Distanceを使用）
             if (GetDistance(e.position, target.position) <= e.attackRange)
             {
-                target.Damage(e.AttackPower);
+                var attackerStatus = e != null ? e.GetComponent<PlayerStatus>() : null;
+                var targetStatus = target != null ? target.GetComponent<PlayerStatus>() : null;
+
+                int atk = e.AttackPower;
+                float critRate = attackerStatus != null ? attackerStatus.CriticalRate : 0f;
+                float critDmg = attackerStatus != null ? attackerStatus.CriticalDamage : 0f;
+
+                if (targetStatus != null)
+                {
+                    bool isCrit;
+                    int finalDamage = targetStatus.CalculateDamageTaken(atk, critRate, critDmg, out isCrit);
+                    target.Damage(finalDamage); // ←ここでプレイヤー側TakeDamageに入る
+                }
+                else
+                {
+                    target.Damage(atk);
+                }
+
                 CM.RemoveDead();
                 yield return new WaitForSeconds(0.2f);
                 continue;
@@ -278,7 +316,24 @@ public class GameManager : MonoBehaviour
             // ★修正点2: 移動後に射程内かチェック
             if (GetDistance(e.position, target.position) <= e.attackRange)
             {
-                target.Damage(e.AttackPower);
+                var attackerStatus = e != null ? e.GetComponent<PlayerStatus>() : null;
+                var targetStatus = target != null ? target.GetComponent<PlayerStatus>() : null;
+
+                int atk = e.AttackPower;
+                float critRate = attackerStatus != null ? attackerStatus.CriticalRate : 0f;
+                float critDmg = attackerStatus != null ? attackerStatus.CriticalDamage : 0f;
+
+                if (targetStatus != null)
+                {
+                    bool isCrit;
+                    int finalDamage = targetStatus.CalculateDamageTaken(atk, critRate, critDmg, out isCrit);
+                    target.Damage(finalDamage); // ←ここでプレイヤー側TakeDamageに入る
+                }
+                else
+                {
+                    target.Damage(atk);
+                }
+
                 CM.RemoveDead();
             }
 

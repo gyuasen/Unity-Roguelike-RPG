@@ -5,12 +5,8 @@ using UnityEngine;
 
 public class Character : MonoBehaviour
 {
-    [Header("Fallback Stats (Enemy etc.)")]
-    [SerializeField] private int hp = 100;
-    [SerializeField] private int at = 10;
-
-    [Header("Optional: Player Status (player only)")]
-    [SerializeField] private PlayerStatus status; // ← 手動で外部参照しない
+    [Header("Required: Status")]
+    [SerializeField] private PlayerStatus status; // 自分に付いてるものを自動取得
 
     [Header("Grid Position")]
     [SerializeField] private Vector2Int positionInt;
@@ -23,28 +19,25 @@ public class Character : MonoBehaviour
     public int attackRange = 1; // デフォルトは1（隣接）
 
     [Header("Audio")]
-    [SerializeField] private AudioClip deathSe; // ★死亡時のSEクリップ
+    [SerializeField] private AudioClip deathSe; // 死亡時SE
 
     public Vector2Int position => positionInt;
 
     // GameManager互換
-    public int AttackPower => (status != null) ? status.Attack : at;
-    public bool IsDead => (status != null) ? status.IsDead : (hp <= 0);
+    public int AttackPower => status != null ? status.Attack : 0;
+    public bool IsDead => status != null && status.IsDead;
 
-    // ★追加：ドロップ多重発火防止
+    // ドロップ多重発火防止
     private bool diedOnce = false;
 
     private void Awake()
     {
-        // ★プレイヤーなら「自分に付いてる PlayerStatus」を自動取得
-        if (!isEnemy)
-        {
-            status = GetComponent<PlayerStatus>();
-        }
-        else
-        {
-            status = null;
-        }
+        // ★敵でもプレイヤーでも、付いていれば PlayerStatus を使う
+        status = GetComponent<PlayerStatus>();
+
+        // ★hp/atを消したので、status必須にする（付いてないと動かない）
+        if (status == null)
+            Debug.LogError($"[Character] PlayerStatus が付いていません: {name}", this);
     }
 
     public void SetPosition(Vector2Int newPos)
@@ -73,26 +66,12 @@ public class Character : MonoBehaviour
     public void Damage(int value)
     {
         if (value <= 0) return;
+        if (status == null) return; // status必須運用
 
-        // ===== プレイヤー（PlayerStatusあり） =====
-        if (status != null)
-        {
-            status.TakeDamage(value);
-            PlayHitFx();
-
-            if (status.IsDead) Die();
-            return;
-        }
-
-        // ===== 敵など（Fallback HP） =====
-        hp -= value;
+        status.TakeDamage(value);
         PlayHitFx();
 
-        if (hp <= 0)
-        {
-            hp = 0;
-            Die();
-        }
+        if (status.IsDead) Die();
     }
 
     private void PlayHitFx()
@@ -108,11 +87,11 @@ public class Character : MonoBehaviour
 
     private void Die()
     {
-        // ★多重発火防止（攻撃判定が複数回走った時でもドロップ1回にする）
+        // 多重発火防止
         if (diedOnce) return;
         diedOnce = true;
 
-        // ★敵だけドロップ処理
+        // 敵だけドロップ
         if (isEnemy && DropManager.Instance != null)
         {
             DropManager.Instance.OnEnemyKilled(this);
@@ -120,13 +99,10 @@ public class Character : MonoBehaviour
 
         transform.DOKill();
 
-        // ★追加：死亡SEの再生
-        // PlayClipAtPoint を使うと、オブジェクトが消えても指定座標で音が鳴り続けます
+        // 死亡SE
         if (deathSe != null)
         {
-            // カメラの座標（リスナーのすぐ近く）で鳴らすことで減衰を防ぎます
             Vector3 camPos = Camera.main != null ? Camera.main.transform.position : transform.position;
-            // 第3引数にボリューム（1.0fが最大）を指定
             AudioSource.PlayClipAtPoint(deathSe, camPos, 1.0f);
         }
 
@@ -140,8 +116,9 @@ public class Character : MonoBehaviour
     {
         foreach (var point in path)
         {
-            // 次のマスまで0.1秒などで移動（スピードはお好みで）
-            yield return transform.DOMove(point, 0.1f).SetEase(Ease.Linear).WaitForCompletion();
+            yield return transform.DOMove(point, 0.1f)
+                .SetEase(Ease.Linear)
+                .WaitForCompletion();
         }
     }
 }

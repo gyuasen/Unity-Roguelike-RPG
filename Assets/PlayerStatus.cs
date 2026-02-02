@@ -55,6 +55,11 @@ public class PlayerStatus : MonoBehaviour
     public float EquipCritical => SumFloat(e => e.TotalCritical(equipmentDataSO));
     public float EquipEvasion => SumFloat(e => e.TotalEvasion(equipmentDataSO));
 
+    public float EquipCriticalDamage => SumFloat(e => e.TotalCriticalDamage(equipmentDataSO));
+    public float CriticalDamage => EquipCriticalDamage; // baseが欲しければ baseCriticalDamage を追加して足す
+
+
+
     private void Awake()
     {
         InitIfNeeded();
@@ -103,10 +108,38 @@ public class PlayerStatus : MonoBehaviour
 
     private void OnEquipmentChanged()
     {
-        currentHP = MaxHP;
-        currentMP = MaxMP;
+        // 装備変更でMaxが変わるので「回復」ではなく「はみ出しだけ調整」
+        currentHP = Mathf.Min(currentHP, MaxHP);
+        currentMP = Mathf.Min(currentMP, MaxMP);
+
         OnStatusChanged?.Invoke();
     }
+    public int CalculateDamageTaken(int rawAttack, float attackerCritRate, float attackerCritDamage, out bool isCrit)
+    {
+        int def = Defense;
+        int reduced = Mathf.Max(1, rawAttack - def);
+
+        float roll = UnityEngine.Random.value;
+        isCrit = roll < attackerCritRate;
+
+        int beforeCrit = reduced;
+
+        if (isCrit)
+        {
+            float mul = 1f + Mathf.Max(0f, attackerCritDamage);
+            reduced = Mathf.Max(1, Mathf.RoundToInt(reduced * mul));
+        }
+
+        Debug.Log(
+            $"[DMG] rawATK={rawAttack} DEF={def} base={beforeCrit} " +
+            $"critRoll={roll:F3} critRate={attackerCritRate:F3} crit={isCrit} " +
+            $"critDmg={attackerCritDamage:F3} final={reduced}"
+        );
+
+        return reduced;
+    }
+
+
 
     private int SumInt(Func<EquipmentInstance, int> selector)
     {
