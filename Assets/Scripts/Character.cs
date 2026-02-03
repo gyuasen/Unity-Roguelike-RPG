@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class Character : MonoBehaviour
 {
-    [Header("Stats")]
+    [Header("Stats")]//
     [SerializeField] private int hp = 100;
     [SerializeField] private int at = 10;
     public int moveRange = 3;
