@@ -28,7 +28,7 @@ public class DropManager : MonoBehaviour
         }
         Instance = this;
 
-        // 必要ならシーン跨ぎ
+        // 必要ならシーン跨ぎaaa
         // DontDestroyOnLoad(gameObject);
     }
 
