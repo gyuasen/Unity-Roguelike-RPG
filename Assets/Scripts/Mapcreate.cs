@@ -23,7 +23,7 @@ public class Mapcreate : MonoBehaviour
     public CharacterSpawner characterSpawner;
 
     public int[,] dungeonData;
-    public List<RectInt> rooms = new List<RectInt>();
+    private List<RectInt> rooms = new List<RectInt>();
     public List<Vector3Int> floorPositions = new List<Vector3Int>();
 
     private Tile currentFloorTile;
@@ -40,11 +40,9 @@ public class Mapcreate : MonoBehaviour
 
     public int GetTileAt(Vector3Int pos)
     {
-        // dungeonData‚ª¶¬‘OA‚Ü‚½‚Í”ÍˆÍŠO‚È‚ç‘¦À‚É•Ô‚·
-        if (dungeonData == null) return -1;
-        if (pos.x < 0 || pos.x >= mapWidth || pos.y < 0 || pos.y >= mapHeight) return -1;
-
-        return dungeonData[pos.x, pos.y];
+        if (pos.x >= 0 && pos.x < mapWidth && pos.y >= 0 && pos.y < mapHeight)
+            return dungeonData[pos.x, pos.y];
+        return -1;
     }
 
     public void GenerateDungeon()

@@ -10,7 +10,7 @@
     <ProductVersion>10.0.20506</ProductVersion>
     <SchemaVersion>2.0</SchemaVersion>
     <RootNamespace></RootNamespace>
-    <ProjectGuid>{300DCB08-272A-9B19-87AF-97BDD267BB90}</ProjectGuid>
+    <ProjectGuid>{862C691C-184D-F38C-452A-E73C57BC5A9D}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <AssemblyName>Assembly-CSharp</AssemblyName>
@@ -86,7 +86,6 @@
     <Compile Include="Assets\Scripts\CameraFollow.cs" />
     <Compile Include="Assets\Scripts\CharactersManager.cs" />
     <Compile Include="Assets\test.cs" />
-    <Compile Include="Assets\Scripts\AttackPattern.cs" />
     <Compile Include="Assets\EquipmentSlotUI.cs" />
     <Compile Include="Assets\Scripts\UI\ActionCommandUi.cs" />
     <Compile Include="Assets\EnemyDropTableSO.cs" />
@@ -1128,7 +1127,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="Assembly-CSharp-firstpass.csproj">
-      <Project>{7486D9D6-873D-3DE1-835C-94385FF2CFD0}</Project>
+      <Project>{4F6BC03E-324B-ACB4-1511-6D5B086776F3}</Project>
       <Name>Assembly-CSharp-firstpass</Name>
     </ProjectReference>
   </ItemGroup>
