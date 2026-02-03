@@ -29,6 +29,7 @@ public class Mapcreate : MonoBehaviour
     private Tile currentFloorTile;
     private int lastTileIndex = -1;
 
+
     void Start()
     {
         // DontDestroy‚ÌDungeonManager‚ªŒÃ‚¢QÆ‚ğ‚Â–ŒÌ‚ğ–h‚®

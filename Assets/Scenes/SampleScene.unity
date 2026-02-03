@@ -2713,6 +2713,13 @@ PrefabInstance:
       propertyPath: attackRange
       value: 1
       objectReference: {fileID: 0}
+<<<<<<< Updated upstream
+=======
+    - target: {fileID: 8607004620756034873, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
+      propertyPath: attackPattern
+      value: 
+      objectReference: {fileID: 0}
+>>>>>>> Stashed changes
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
