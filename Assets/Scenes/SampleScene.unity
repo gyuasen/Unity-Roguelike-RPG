@@ -930,6 +930,7 @@ MonoBehaviour:
   minRoomSize: 5
   maxRoomSize: 10
   characterSpawner: {fileID: 1948511952}
+  rooms: []
   floorPositions: []
 --- !u!483693784 &1059591782
 TilemapRenderer:
@@ -2289,7 +2290,7 @@ TilemapRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 2
+  m_SortingOrder: 5
   m_ChunkSize: {x: 32, y: 32, z: 32}
   m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
   m_MaxChunkCount: 16
@@ -2632,7 +2633,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8607004620756034873, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
       propertyPath: hp
-      value: 10000
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 8607004620756034873, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
       propertyPath: moveRange
@@ -2642,6 +2643,10 @@ PrefabInstance:
       propertyPath: attackRange
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 8607004620756034873, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
+      propertyPath: attackPattern
+      value: 
+      objectReference: {fileID: 11400000, guid: 0217df52a00b13b428407b630c56fc39, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

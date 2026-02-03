@@ -5,55 +5,65 @@ using UnityEngine;
 
 public class Character : MonoBehaviour
 {
-    [Header("Required: Status")]
-    [SerializeField] private PlayerStatus status; // 自分に付いてるものを自動取得
-
-    [Header("Grid Position")]
-    [SerializeField] private Vector2Int positionInt;
-
-    [Header("Move / Faction")]
+    [Header("Stats")]
+    [SerializeField] private int hp = 100;
+    [SerializeField] private int at = 10;
     public int moveRange = 3;
+
+    [Tooltip("カスタムパターンがない場合に使用するひし形射程")]
+    public int attackRange = 1;
+
+    [Tooltip("インスペクターで作った攻撃範囲データをセット")]
+    public AttackPattern attackPattern;
+
     public bool isEnemy;
 
-    [Header("Stats")]
-    public int attackRange = 1; // デフォルトは1（隣接）
-
-    [Header("Audio")]
-    [SerializeField] private AudioClip deathSe; // 死亡時SE
+    [Header("References")]
+    [SerializeField] private PlayerStatus status;
+    [SerializeField] private Vector2Int positionInt;
+    [SerializeField] private AudioClip deathSe;
 
     public Vector2Int position => positionInt;
-
-    // GameManager互換
-    public int AttackPower => status != null ? status.Attack : 0;
-    public bool IsDead => status != null && status.IsDead;
-
-    // ドロップ多重発火防止
+    public int AttackPower => (status != null) ? status.Attack : at;
+    public bool IsDead => (status != null) ? status.IsDead : (hp <= 0);
     private bool diedOnce = false;
 
     private void Awake()
     {
-        // ★敵でもプレイヤーでも、付いていれば PlayerStatus を使う
-        status = GetComponent<PlayerStatus>();
+        // プレイヤーの場合は自動でPlayerStatusを紐付け
+        if (!isEnemy) status = GetComponent<PlayerStatus>();
+    }
 
-        // ★hp/atを消したので、status必須にする（付いてないと動かない）
-        if (status == null)
-            Debug.LogError($"[Character] PlayerStatus が付いていません: {name}", this);
+    // ★重要：攻撃可能かどうかの判定（パターン優先）
+    public bool CanAttack(Vector2Int targetPos)
+    {
+        if (attackPattern != null && attackPattern.offsets.Count > 0)
+            return attackPattern.IsInRange(positionInt, targetPos);
+
+        // パターン未設定時はマンハッタン距離（ひし形）で計算
+        int dist = Mathf.Abs(positionInt.x - targetPos.x) + Mathf.Abs(positionInt.y - targetPos.y);
+        return dist <= attackRange;
     }
 
     public void SetPosition(Vector2Int newPos)
     {
         positionInt = newPos;
-
-        transform.DOKill();
-        transform.DOMove(new Vector3(newPos.x + 0.5f, newPos.y + 0.5f, 0f), 0.3f)
-            .SetEase(Ease.OutQuad);
     }
 
+    // 引数で受け取った経路リストに沿って順番に移動する演出
+    public IEnumerator MoveRoutine(List<Vector3> path)
+    {
+        foreach (var point in path)
+        {
+            // 0.1f秒かけて次の1マスへ。Ease.Linearで等速移動にするとスムーズ
+            yield return transform.DOMove(point, 0.1f).SetEase(Ease.Linear).WaitForCompletion();
+        }
+    }
     public void SetPositionInstant(Vector2Int newPos)
     {
         positionInt = newPos;
-
         transform.DOKill();
+        // 必ず +0.5f して中心に合わせる
         transform.position = new Vector3(newPos.x + 0.5f, newPos.y + 0.5f, 0f);
     }
 
@@ -66,19 +76,23 @@ public class Character : MonoBehaviour
     public void Damage(int value)
     {
         if (value <= 0) return;
-        if (status == null) return; // status必須運用
-
-        status.TakeDamage(value);
         PlayHitFx();
-
-        if (status.IsDead) Die();
+        if (status != null)
+        {
+            status.TakeDamage(value);
+            if (status.IsDead) Die();
+        }
+        else
+        {
+            hp -= value;
+            if (hp <= 0) Die();
+        }
     }
 
     private void PlayHitFx()
     {
         var sr = GetComponent<SpriteRenderer>();
         if (sr == null) return;
-
         Sequence seq = DOTween.Sequence();
         seq.Append(sr.DOColor(Color.red, 0.1f));
         seq.Join(transform.DOShakePosition(0.3f, 0.2f));
@@ -87,38 +101,14 @@ public class Character : MonoBehaviour
 
     private void Die()
     {
-        // 多重発火防止
         if (diedOnce) return;
         diedOnce = true;
 
-        // 敵だけドロップ
-        if (isEnemy && DropManager.Instance != null)
-        {
-            DropManager.Instance.OnEnemyKilled(this);
-        }
+        if (isEnemy && DropManager.Instance != null) DropManager.Instance.OnEnemyKilled(this);
 
-        transform.DOKill();
+        // 死亡SEの再生（PlayClipAtPointでオブジェクト消失後も鳴らす）
+        if (deathSe != null) AudioSource.PlayClipAtPoint(deathSe, Camera.main.transform.position, 1.0f);
 
-        // 死亡SE
-        if (deathSe != null)
-        {
-            Vector3 camPos = Camera.main != null ? Camera.main.transform.position : transform.position;
-            AudioSource.PlayClipAtPoint(deathSe, camPos, 1.0f);
-        }
-
-        transform.DOScale(Vector3.zero, 0.3f).OnComplete(() =>
-        {
-            gameObject.SetActive(false);
-        });
-    }
-
-    public IEnumerator MoveAlongPath(List<Vector3> path)
-    {
-        foreach (var point in path)
-        {
-            yield return transform.DOMove(point, 0.1f)
-                .SetEase(Ease.Linear)
-                .WaitForCompletion();
-        }
+        transform.DOScale(Vector3.zero, 0.3f).OnComplete(() => gameObject.SetActive(false));
     }
 }
