@@ -77,9 +77,11 @@
     <Compile Include="Assets\Scripts\DungeonManager.cs" />
     <Compile Include="Assets\StorageFunction.cs" />
     <Compile Include="Assets\Scripts\CharacterSpawner.cs" />
+    <Compile Include="Assets\EnemyExp.cs" />
     <Compile Include="Assets\EnemyDropper.cs" />
     <Compile Include="Assets\PlayerEquipmentInventory.cs" />
     <Compile Include="Assets\PlayerStatus.cs" />
+    <Compile Include="Assets\ExpManager.cs" />
     <Compile Include="Assets\Scripts\RangeHighlighter.cs" />
     <Compile Include="Assets\InventorySlotUI.cs" />
     <Compile Include="Assets\OnMouse.cs" />

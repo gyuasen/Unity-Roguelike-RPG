@@ -71,6 +71,42 @@ public class PlayerStatus : MonoBehaviour
         InitIfNeeded();
         OnStatusChanged?.Invoke();
     }
+    public void AddExp(int amount)
+    {
+        if (amount <= 0) return;
+
+        currentExp += amount;
+
+        // レベルアップ判定
+        while (currentExp >= expToNextLevel)
+        {
+            currentExp -= expToNextLevel;
+            LevelUp();
+        }
+
+        OnStatusChanged?.Invoke();
+    }
+
+    private void LevelUp()
+    {
+        level++;
+
+        // 次の必要EXP（お好みで調整）
+        expToNextLevel = Mathf.RoundToInt(expToNextLevel * 1.2f);
+
+        // ついでに成長（必要なら）
+        baseHP += 5;
+        baseAttack += 1;
+        baseDefense += 1;
+
+        // レベルアップでHP/MPは「回復させる or させない」選べる
+        // 回復させたいなら：
+        // currentHP = MaxHP;
+        // currentMP = MaxMP;
+
+        Debug.Log($"[LEVEL UP] Lv{level}  NextEXP={expToNextLevel}");
+    }
+
 
     private void InitIfNeeded()
     {

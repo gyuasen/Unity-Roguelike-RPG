@@ -254,6 +254,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &254711431
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 254711433}
+  - component: {fileID: 254711432}
+  m_Layer: 0
+  m_Name: ExpManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &254711432
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 254711431}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e53ebe156f20d84b8a94cd9f9a5d27d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!4 &254711433
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 254711431}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &323363682
 GameObject:
   m_ObjectHideFlags: 0
@@ -814,7 +858,7 @@ MonoBehaviour:
   equipmentDataSO: {fileID: 0}
   level: 1
   currentExp: 0
-  expToNextLevel: 100
+  expToNextLevel: 31837402
   baseHP: 20
   baseMP: 0
   baseAttack: 10
@@ -824,6 +868,19 @@ MonoBehaviour:
   currentHP: 0
   currentMP: 0
   attackBuff: 0
+--- !u!114 &809239623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 809239614}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65cdc7acf160af140a7bcef7866906c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  exp: 10
 --- !u!1 &823620547
 GameObject:
   m_ObjectHideFlags: 0
@@ -2654,6 +2711,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4618746133862032065, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
       insertIndex: -1
       addedObject: {fileID: 809239619}
+    - targetCorrespondingSourceObject: {fileID: 4618746133862032065, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 809239623}
   m_SourcePrefab: {fileID: 100100000, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
 --- !u!1001 &8257233080587118019
 PrefabInstance:
@@ -2742,3 +2802,4 @@ SceneRoots:
   - {fileID: 1974188678}
   - {fileID: 1279533357}
   - {fileID: 1326531113}
+  - {fileID: 254711433}

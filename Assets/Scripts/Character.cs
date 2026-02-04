@@ -110,5 +110,12 @@ public class Character : MonoBehaviour
         if (deathSe != null) AudioSource.PlayClipAtPoint(deathSe, Camera.main.transform.position, 1.0f);
 
         transform.DOScale(Vector3.zero, 0.3f).OnComplete(() => gameObject.SetActive(false));
+        // ★敵だけEXP付与
+        if (isEnemy && ExpManager.Instance != null)
+        {
+            ExpManager.Instance.OnEnemyKilled(this);
+        }
+
     }
+
 }
