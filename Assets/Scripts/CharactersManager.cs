@@ -27,14 +27,6 @@ public class CharactersManager : MonoBehaviour
         if (!characters.Contains(c)) characters.Add(c);
     }
 
-    public void ClearAll()
-    {
-        foreach (var c in characters)
-        {
-            if (c != null) Destroy(c.gameObject);
-        }
-        characters.Clear();
-    }
 
     public void RemoveDead()
     {
@@ -45,4 +37,19 @@ public class CharactersManager : MonoBehaviour
     {
         return characters.Find(c => c != null && c.position == pos && !c.IsDead);
     }
+    public void ClearEnemiesOnly()
+    {
+        for (int i = characters.Count - 1; i >= 0; i--)
+        {
+            var c = characters[i];
+            if (c == null) { characters.RemoveAt(i); continue; }
+
+            if (c.isEnemy)
+            {
+                Destroy(c.gameObject);
+                characters.RemoveAt(i);
+            }
+        }
+    }
+
 }

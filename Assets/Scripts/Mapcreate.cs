@@ -49,7 +49,7 @@ public class Mapcreate : MonoBehaviour
 
     public void GenerateDungeon()
     {
-        CharactersManager.Instance.ClearAll();
+        CharactersManager.Instance.ClearEnemiesOnly();
 
         int floor = DungeonManager.Instance.currentFloor;
 

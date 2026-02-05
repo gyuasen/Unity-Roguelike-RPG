@@ -2693,6 +2693,10 @@ PrefabInstance:
       value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 8607004620756034873, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
+      propertyPath: status
+      value: 
+      objectReference: {fileID: 809239619}
+    - target: {fileID: 8607004620756034873, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
       propertyPath: moveRange
       value: 2
       objectReference: {fileID: 0}
@@ -2727,6 +2731,10 @@ PrefabInstance:
       propertyPath: deathSe
       value: 
       objectReference: {fileID: 8300000, guid: 48756615c3fd0d74882dd136e32ec658, type: 3}
+    - target: {fileID: 617249029735618905, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
+      propertyPath: attackPattern
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 3757948610163757283, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
       propertyPath: m_LocalPosition.x
       value: -235.30122
