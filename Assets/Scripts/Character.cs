@@ -56,7 +56,16 @@ public class Character : MonoBehaviour
         foreach (var point in path)
         {
             // 0.1f秒かけて次の1マスへ。Ease.Linearで等速移動にするとスムーズ
-            yield return transform.DOMove(point, 0.1f).SetEase(Ease.Linear).WaitForCompletion();
+            if (this == null || !gameObject.activeInHierarchy) yield break;
+
+            // 破棄/無効化に備えて、作る前にDOKill
+            transform.DOKill();
+
+            yield return transform
+                .DOMove(point, 0.1f)
+                .SetEase(Ease.Linear)
+                .SetLink(gameObject) // ★重要：GameObjectが消えたら自動Killされる
+                .WaitForCompletion();
         }
     }
     public void SetPositionInstant(Vector2Int newPos)
@@ -117,5 +126,12 @@ public class Character : MonoBehaviour
         }
 
     }
+    private void OnDisable()
+    {
+        transform.DOKill();
+        var sr = GetComponent<SpriteRenderer>();
+        if (sr != null) sr.DOKill();
+    }
+
 
 }

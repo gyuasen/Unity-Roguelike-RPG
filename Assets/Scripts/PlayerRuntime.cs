@@ -10,5 +10,8 @@ public class PlayerRuntime : MonoBehaviour
         var ps = GetComponent<PlayerStatus>();
         if (ps != null)
             CurrentStatus = ps;
+
+        if (GameOverManager.Instance != null)
+            GameOverManager.Instance.SubscribeToCurrentPlayer();
     }
 }

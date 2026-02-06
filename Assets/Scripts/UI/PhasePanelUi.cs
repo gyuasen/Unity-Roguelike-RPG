@@ -29,4 +29,9 @@ public class PhasePanelUi : MonoBehaviour
         OnEndAnim?.Invoke();
 
     }
+    private void OnDisable()
+    {
+        transform.DOKill();
+    }
+
 }
