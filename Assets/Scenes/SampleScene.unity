@@ -568,7 +568,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 5
+  orthographic size: 7
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -2970,6 +2970,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1974188678}
     m_Modifications:
+    - target: {fileID: 2299633899264533351, guid: 3e86851dd39b00849a3210e30024cbb4, type: 3}
+      propertyPath: m_SortingOrder
+      value: 10
+      objectReference: {fileID: 0}
     - target: {fileID: 3626594078014083664, guid: 3e86851dd39b00849a3210e30024cbb4, type: 3}
       propertyPath: m_Name
       value: Goremu
@@ -3039,6 +3043,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1974188678}
     m_Modifications:
+    - target: {fileID: 234870462965374950, guid: 9bb899487752e2248be4981ac1be2744, type: 3}
+      propertyPath: m_SortingOrder
+      value: 10
+      objectReference: {fileID: 0}
     - target: {fileID: 3076558407869606224, guid: 9bb899487752e2248be4981ac1be2744, type: 3}
       propertyPath: m_LocalPosition.x
       value: -235.1
@@ -3239,6 +3247,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Kuro
       objectReference: {fileID: 0}
+    - target: {fileID: 6460095471828031909, guid: 14b24a2679cfb8643998e53e1d4d8244, type: 3}
+      propertyPath: m_SortingOrder
+      value: 10
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3307,6 +3319,10 @@ PrefabInstance:
     - target: {fileID: 7121432277753041966, guid: 4d33b15da6b078e40a2138687e468bdb, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7432986618483353111, guid: 4d33b15da6b078e40a2138687e468bdb, type: 3}
+      propertyPath: m_SortingOrder
+      value: 10
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

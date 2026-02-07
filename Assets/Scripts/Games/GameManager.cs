@@ -120,11 +120,23 @@ public class GameManager : MonoBehaviour
             int dist = GetDistance(p, target);
             float score;
 
-            // 射程内の場合：最大射程(attackRange)に近い場所ほどスコアが良い（0に近づく）
-            if (dist <= enemy.attackRange)
-                score = Mathf.Abs(dist - enemy.attackRange);
+            // ★修正：数値(attackRange)ではなく、実際の攻撃判定メソッド(CanAttack)を使用する
+            // その地点 'p' に居ると仮定して判定
+            Vector2Int originalPos = enemy.position;
+            enemy.SetPosition(p); // 一時的に座標を移動
+            bool canReach = enemy.CanAttack(target);
+            enemy.SetPosition(originalPos); // 元に戻す
+
+            if (canReach)
+            {
+                // 攻撃が届く場所なら高評価（さらに遠距離ユニットなら距離を保つ等の計算も可）
+                score = dist * 0.1f;
+            }
             else
-                score = dist + 100; // 射程外ならとにかく近づく
+            {
+                // 届かないなら、とにかく近づく
+                score = dist + 100;
+            }
 
             if (score < bestScore) { bestScore = score; best = p; }
         }
