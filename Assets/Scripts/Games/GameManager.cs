@@ -175,7 +175,11 @@ public class GameManager : MonoBehaviour
         // “G‚ª‘¶İ‚µA‚©‚Â©•ª‚ÌUŒ‚”ÍˆÍ“à(CanAttack)‚Å‚ ‚é‚©
         if (target != null && target.isEnemy && movingCharacter.CanAttack(pos))
         {
+            int dmg = movingCharacter.AttackPower;
             target.Damage(movingCharacter.AttackPower);
+
+            if (RunStats.Instance != null)
+                RunStats.Instance.totalDamageDealt += dmg;
             CM.RemoveDead();
             FinishAction();
         }

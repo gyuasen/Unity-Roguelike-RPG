@@ -113,6 +113,13 @@ public class Character : MonoBehaviour
         if (diedOnce) return;
         diedOnce = true;
 
+        if (isEnemy)
+        {
+            if (RunStats.Instance != null)
+                RunStats.Instance.kills++;
+        }
+
+
         if (isEnemy && DropManager.Instance != null) DropManager.Instance.OnEnemyKilled(this);
 
         // 死亡SEの再生（PlayClipAtPointでオブジェクト消失後も鳴らす）
