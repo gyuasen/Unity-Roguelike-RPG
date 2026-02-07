@@ -654,7 +654,7 @@ MonoBehaviour:
   attackRange: 1
   attackPattern: {fileID: 0}
   isEnemy: 1
-  status: {fileID: 0}
+  status: {fileID: 586658763}
   positionInt: {x: 0, y: 0}
   deathSe: {fileID: 0}
 --- !u!114 &586658761
@@ -1090,7 +1090,7 @@ MonoBehaviour:
   attackRange: 1
   attackPattern: {fileID: 0}
   isEnemy: 1
-  status: {fileID: 0}
+  status: {fileID: 823787299}
   positionInt: {x: 0, y: 0}
   deathSe: {fileID: 0}
 --- !u!1 &1034469072 stripped
@@ -1121,7 +1121,7 @@ MonoBehaviour:
   attackRange: 1
   attackPattern: {fileID: 0}
   isEnemy: 1
-  status: {fileID: 0}
+  status: {fileID: 1034469078}
   positionInt: {x: 0, y: 0}
   deathSe: {fileID: 0}
 --- !u!114 &1034469076
@@ -2477,7 +2477,7 @@ MonoBehaviour:
   attackRange: 1
   attackPattern: {fileID: 0}
   isEnemy: 1
-  status: {fileID: 0}
+  status: {fileID: 1472512371}
   positionInt: {x: 0, y: 0}
   deathSe: {fileID: 0}
 --- !u!114 &1472512369

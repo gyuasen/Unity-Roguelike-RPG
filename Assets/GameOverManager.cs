@@ -55,6 +55,9 @@ public class GameOverManager : MonoBehaviour
 
     private void OnPlayerDied()
     {
+        if (RunStats.Instance != null)
+            RunStats.Instance.SyncFloorFromDungeon();
+
         if (triggered) return;
         triggered = true;
 

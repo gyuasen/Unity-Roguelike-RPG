@@ -8,11 +8,14 @@ public class GameOverSceneController : MonoBehaviour
 
     public void Retry()
     {
-        Time.timeScale = 1f;
+        if (RunStats.Instance != null)
+            RunStats.Instance.ResetRun();
+
         SceneManager.LoadScene(mainSceneName);
     }
 
-    public void GoTitle(string titleSceneName)
+
+    public void GoTitle()
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(titleSceneName);
