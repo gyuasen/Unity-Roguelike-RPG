@@ -86,6 +86,7 @@
     <Compile Include="Assets\RunStats.cs" />
     <Compile Include="Assets\Scripts\RangeHighlighter.cs" />
     <Compile Include="Assets\InventorySlotUI.cs" />
+    <Compile Include="Assets\GameStart.cs" />
     <Compile Include="Assets\OnMouse.cs" />
     <Compile Include="Assets\Scripts\CameraFollow.cs" />
     <Compile Include="Assets\Scripts\CharactersManager.cs" />
