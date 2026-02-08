@@ -261,6 +261,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+
         // 2. 移動可能範囲内か、および床があるかのチェック
         if (!currentMovableRange.Contains(pos) || mapData.GetTileAt(new Vector3Int(pos.x, pos.y, 0)) != 1)
         {

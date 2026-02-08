@@ -151,19 +151,28 @@ public class Mapcreate : MonoBehaviour
     {
         tilemap.ClearAllTiles();
 
-        for (int x = 0; x < mapWidth; x++)
+        // ★設定：マップの外側をどれくらい壁で埋めるか（画面外をカバーする余白）
+        int margin = 15;
+
+        // -margin から mapWidth + margin までループを広げる
+        for (int x = -margin; x < mapWidth + margin; x++)
         {
-            for (int y = 0; y < mapHeight; y++)
+            for (int y = -margin; y < mapHeight + margin; y++)
             {
                 Vector3Int p = new Vector3Int(x, y, 0);
 
-                if (dungeonData[x, y] == 1)
+                // 本来のマップ範囲内かどうかを判定
+                bool isInsideMap = (x >= 0 && x < mapWidth && y >= 0 && y < mapHeight);
+
+                if (isInsideMap && dungeonData[x, y] == 1)
                 {
+                    // 床を設置
                     tilemap.SetTile(p, f);
                     floorPositions.Add(p);
                 }
                 else
                 {
+                    // マップ外、またはマップ内の壁データ部分はすべて壁で埋める
                     tilemap.SetTile(p, wallTile);
                 }
             }

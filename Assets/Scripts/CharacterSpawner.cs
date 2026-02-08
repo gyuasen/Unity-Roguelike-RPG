@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class CharacterSpawner : MonoBehaviour
@@ -6,6 +7,9 @@ public class CharacterSpawner : MonoBehaviour
     [Header("Spawn Lists")]
     public List<GameObject> playerPrefabs;
     public List<GameObject> enemyPrefabs;
+
+    // ★追加：ボス専用のプレハブリスト（インスペクターで設定してください）
+    public List<GameObject> bossPrefabs;
 
     [Header("Camera Reference")]
     public CameraFollow cameraFollow;
@@ -20,7 +24,15 @@ public class CharacterSpawner : MonoBehaviour
         List<Vector3Int> points = new List<Vector3Int>(availablePositions);
 
         int floor = DungeonManager.Instance.currentFloor;
-        int spawnCount = (floor % 5 == 0) ? 1 : enemyCount;
+
+        // ★ボス階判定（5の倍数階）
+        bool isBossFloor = (floor % 5 == 0);
+
+        // ★ボス階ならボスリスト、それ以外なら通常敵リストを選択
+        List<GameObject> targetEnemyList = isBossFloor ? bossPrefabs : enemyPrefabs;
+
+        // ★ボス階なら1体、それ以外なら指定された数
+        int spawnCount = isBossFloor ? 1 : enemyCount;
 
         // ✅ 既にプレイヤーがいるなら再生成しない
         Character existingPlayer = FindAlivePlayer();
@@ -50,8 +62,8 @@ public class CharacterSpawner : MonoBehaviour
                 cameraFollow.SetTarget(firstPlayer.transform, snapNow: true);
         }
 
-        // 敵は毎回生成
-        SpawnFromList(enemyPrefabs, points, spawnCount, true);
+        // ✅ ターゲットリスト（ボス or 通常敵）を使って生成
+        SpawnFromList(targetEnemyList, points, spawnCount, true);
     }
 
     private Character FindAlivePlayer()
@@ -68,7 +80,11 @@ public class CharacterSpawner : MonoBehaviour
 
     private GameObject SpawnFromList(List<GameObject> prefabs, List<Vector3Int> points, int count, bool isEnemy)
     {
-        if (prefabs == null || prefabs.Count == 0) return null;
+        if (prefabs == null || prefabs.Count == 0)
+        {
+            Debug.LogWarning($"[CharacterSpawner] {(isEnemy ? "敵" : "プレイヤー")}のプレハブリストが空です。");
+            return null;
+        }
 
         GameObject first = null;
 
@@ -103,9 +119,6 @@ public class CharacterSpawner : MonoBehaviour
                     var iup = FindFirstObjectByType<ItemUseProcessor>();
                     if (ps != null && iup != null)
                         iup.SetPlayer(ps);
-
-                    // ✅ 階層移動では ResetToMax しない（HPが毎回全回復する原因）
-                    // ps.ResetToMax(); ← 消す
                 }
 
                 CharactersManager.Instance.AddCharacter(c);
