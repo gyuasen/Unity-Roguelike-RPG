@@ -387,6 +387,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0217df52a00b13b428407b630c56fc39, type: 2}
   - {fileID: 11400000, guid: 1e1614797c5d94f469fe3caac4a715cb, type: 2}
   - {fileID: 11400000, guid: bf6d63c74e3f294478bdd7894cc4dedf, type: 2}
+  movePattern: {fileID: 0}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
 --- !u!1 &323363682
@@ -749,6 +750,7 @@ MonoBehaviour:
   positionInt: {x: 0, y: 0}
   deathSe: {fileID: 0}
   attackPatterns: []
+  movePattern: {fileID: 0}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
 --- !u!114 &586658761
@@ -1238,6 +1240,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0217df52a00b13b428407b630c56fc39, type: 2}
   - {fileID: 11400000, guid: 1e1614797c5d94f469fe3caac4a715cb, type: 2}
   - {fileID: 11400000, guid: bf6d63c74e3f294478bdd7894cc4dedf, type: 2}
+  movePattern: {fileID: 0}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
 --- !u!1 &1034469072 stripped
@@ -1272,6 +1275,7 @@ MonoBehaviour:
   positionInt: {x: 0, y: 0}
   deathSe: {fileID: 0}
   attackPatterns: []
+  movePattern: {fileID: 0}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
 --- !u!114 &1034469076
@@ -2932,6 +2936,7 @@ MonoBehaviour:
   positionInt: {x: 0, y: 0}
   deathSe: {fileID: 0}
   attackPatterns: []
+  movePattern: {fileID: 0}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
 --- !u!114 &1472512369
@@ -3312,6 +3317,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1e1614797c5d94f469fe3caac4a715cb, type: 2}
   - {fileID: 11400000, guid: 0217df52a00b13b428407b630c56fc39, type: 2}
   - {fileID: 11400000, guid: bf6d63c74e3f294478bdd7894cc4dedf, type: 2}
+  movePattern: {fileID: 0}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
 --- !u!1 &1827092364
@@ -3645,6 +3651,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0217df52a00b13b428407b630c56fc39, type: 2}
   - {fileID: 11400000, guid: 1e1614797c5d94f469fe3caac4a715cb, type: 2}
   - {fileID: 11400000, guid: bf6d63c74e3f294478bdd7894cc4dedf, type: 2}
+  movePattern: {fileID: 0}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
 --- !u!1001 &167758042010490284
@@ -4270,9 +4277,17 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 8300000, guid: 48756615c3fd0d74882dd136e32ec658, type: 3}
     - target: {fileID: 617249029735618905, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
+      propertyPath: moveRange
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 617249029735618905, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
       propertyPath: footstepSe
       value: 
       objectReference: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
+    - target: {fileID: 617249029735618905, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
+      propertyPath: movePattern
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 617249029735618905, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
       propertyPath: attackPattern
       value: 

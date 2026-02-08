@@ -28,6 +28,10 @@ public class Character : MonoBehaviour
     public List<AttackPattern> attackPatterns = new List<AttackPattern>();
     private int currentPatternIndex = 0;
 
+    [Header("Movement Patterns")]
+    [Tooltip("移動範囲の形を指定する。空なら従来のひし形移動。")]
+    public AttackPattern movePattern;
+
     [Header("Audio")]
     // ★追加：攻撃が当たった時のSE（インスペクターでセット）
     [SerializeField] private AudioClip hitSe;

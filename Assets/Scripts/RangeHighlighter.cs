@@ -67,14 +67,23 @@ public class RangeHighlighter : MonoBehaviour
         Queue<(Vector2Int pos, int dist)> q = new Queue<(Vector2Int, int)>();
         q.Enqueue((start, 0)); visited.Add(start);
 
-        // 4方向のみ（マンハッタン距離と一致させる）
-        Vector2Int[] dirs = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+        // ★重要：キャラクターを取得して移動パターン（隣接ルール）を決める
+        Character c = CharactersManager.Instance.GetCharacter(start);
+
+        // デフォルトは上下左右（十字）
+        List<Vector2Int> moveDirs = new List<Vector2Int> { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+
+        // もし movePattern が設定されていれば、その offsets を「1歩の移動方向」として使う
+        if (c != null && c.movePattern != null && c.movePattern.offsets.Count > 0)
+        {
+            moveDirs = c.movePattern.offsets;
+        }
 
         while (q.Count > 0)
         {
             var (curr, d) = q.Dequeue();
             if (d >= range) continue;
-            foreach (var dir in dirs)
+            foreach (var dir in moveDirs)
             {
                 Vector2Int next = curr + dir;
                 if (mapData.GetTileAt(new Vector3Int(next.x, next.y, 0)) == 1 && !visited.Contains(next))
@@ -97,14 +106,25 @@ public class RangeHighlighter : MonoBehaviour
         queue.Enqueue(start);
         parentMap[start] = start; // スタート地点の親は自分
 
-        Vector2Int[] directions = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+        Character c = CharactersManager.Instance.GetCharacter(start);
+
+        // デフォルトの移動方向（上下左右）
+        List<Vector2Int> moveDirs = new List<Vector2Int> {
+        Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right
+        };
+
+        // もし個別の移動パターンが設定されていれば、それを「1歩の方向」として採用
+        if (c != null && c.movePattern != null && c.movePattern.offsets.Count > 0)
+        {
+            moveDirs = c.movePattern.offsets;
+        }
 
         while (queue.Count > 0)
         {
             Vector2Int current = queue.Dequeue();
             if (current == end) break; // 目的地に到達
 
-            foreach (var dir in directions)
+            foreach (var dir in moveDirs)
             {
                 Vector2Int next = current + dir;
 
