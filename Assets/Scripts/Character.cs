@@ -133,6 +133,13 @@ public class Character : MonoBehaviour
         {
             if (RunStats.Instance != null)
                 RunStats.Instance.kills++;
+
+            // ★追加：もしボス階層ならBGMを止める
+            int floor = DungeonManager.Instance.currentFloor;
+            if (floor % 5 == 0)
+            {
+                DungeonManager.Instance.StopBgmWithFade();
+            }
         }
 
 

@@ -53,6 +53,25 @@ public class Mapcreate : MonoBehaviour
 
         int floor = DungeonManager.Instance.currentFloor;
 
+        bool isBossFloor = (floor % 5 == 0);
+        // 2. タイルとBGMの決定
+        if (isBossFloor)
+        {
+            // ボス階ならボスBGM
+            if (DungeonManager.Instance != null)
+            {
+                DungeonManager.Instance.UpdateBgm(DungeonManager.Instance.BossBgmClip);
+            }
+        }
+        else if (floor == 1 || (floor - 1) % 5 == 0)
+        {
+            // 最初の階、またはバイオーム切り替えタイミングなら
+            currentFloorTile = PickRandomDifferentTile();
+            // ★通常曲リストからランダムに選んで再生
+            AudioClip nextBgm = DungeonManager.Instance.GetRandomNormalBgm();
+            DungeonManager.Instance.UpdateBgm(nextBgm);
+        }
+
         mapWidth = 20 + (floor * 2);
         mapHeight = 20 + (floor * 2);
 
