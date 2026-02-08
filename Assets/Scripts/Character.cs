@@ -23,6 +23,15 @@ public class Character : MonoBehaviour
     [SerializeField] private Vector2Int positionInt;
     [SerializeField] private AudioClip deathSe;
 
+    [Header("Boss Settings")]
+    // ★追加：複数の攻撃パターンをインスペクターで設定
+    public List<AttackPattern> attackPatterns = new List<AttackPattern>();
+    private int currentPatternIndex = 0;
+
+    [Header("Audio")]
+    // ★追加：攻撃が当たった時のSE（インスペクターでセット）
+    [SerializeField] private AudioClip hitSe;
+
     public Vector2Int position => positionInt;
     public int AttackPower => (status != null) ? status.Attack : at;
     public bool IsDead => (status != null) ? status.IsDead : (hp <= 0);
@@ -37,10 +46,10 @@ public class Character : MonoBehaviour
     // ★重要：攻撃可能かどうかの判定（パターン優先）
     public bool CanAttack(Vector2Int targetPos)
     {
-        if (attackPattern != null && attackPattern.offsets.Count > 0)
-            return attackPattern.IsInRange(positionInt, targetPos);
+        var p = CurrentPattern;
+        if (p != null && p.offsets.Count > 0)
+            return p.IsInRange(positionInt, targetPos);
 
-        // パターン未設定時はマンハッタン距離（ひし形）で計算
         int dist = Mathf.Abs(positionInt.x - targetPos.x) + Mathf.Abs(positionInt.y - targetPos.y);
         return dist <= attackRange;
     }
@@ -85,6 +94,13 @@ public class Character : MonoBehaviour
     public void Damage(int value)
     {
         if (value <= 0) return;
+
+        // ★追加：ダメージを受けた瞬間にSEを再生
+        if (hitSe != null)
+        {
+            // 3Dサウンドとしてその場で鳴らす（AudioSource.PlayClipAtPoint）
+            AudioSource.PlayClipAtPoint(hitSe, Camera.main.transform.position, 1.0f);
+        }
         PlayHitFx();
         if (status != null)
         {
@@ -138,6 +154,33 @@ public class Character : MonoBehaviour
         transform.DOKill();
         var sr = GetComponent<SpriteRenderer>();
         if (sr != null) sr.DOKill();
+    }
+
+    public AttackPattern CurrentPattern
+    {
+        get
+        {
+            if (attackPatterns != null && attackPatterns.Count > 0)
+                return attackPatterns[currentPatternIndex];
+            return attackPattern; // リストが空なら従来の単一パターンを返す
+        }
+    }
+
+    // ★追加：次のターン用にパターンを切り替えるメソッド
+    public void RotatePattern()
+    {
+        if (attackPatterns == null || attackPatterns.Count <= 1) return;
+
+        // ★修正：順番ではなく、リストの中からランダムにインデックスを選ぶ
+        int nextIndex = currentPatternIndex;
+
+        // 同じ技が連続しすぎないようにする場合の工夫（オプション）
+        while (nextIndex == currentPatternIndex)
+        {
+            nextIndex = Random.Range(0, attackPatterns.Count);
+        }
+
+        currentPatternIndex = nextIndex;
     }
 
 

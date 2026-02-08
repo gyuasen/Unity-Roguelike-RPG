@@ -24,16 +24,17 @@ public class RangeHighlighter : MonoBehaviour
     // ★重要：カスタムパターンまたはひし形射程の表示（赤）
     public void ShowCustomAttackRange(Character c)
     {
-        if (c.attackPattern != null && c.attackPattern.offsets.Count > 0)
+        // ★重要：リスト管理された「現在のパターン」を取得
+        var p = c.CurrentPattern;
+
+        if (p != null && p.offsets.Count > 0)
         {
             HashSet<Vector2Int> tiles = new HashSet<Vector2Int>();
-            // 自身の位置にオフセットを足して表示マスを計算
-            foreach (var off in c.attackPattern.offsets) tiles.Add(c.position + off);
+            foreach (var off in p.offsets) tiles.Add(c.position + off);
             DrawTiles(tiles, new Color(1f, 0f, 0f, 0.5f));
         }
         else
         {
-            // パターンがない場合は従来通りBFSでひし形に広げる
             HashSet<Vector2Int> tiles = GetReachableTiles(c.position, c.attackRange);
             DrawTiles(tiles, new Color(1f, 0f, 0f, 0.5f));
         }

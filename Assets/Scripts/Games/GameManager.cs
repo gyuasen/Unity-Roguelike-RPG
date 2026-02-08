@@ -98,6 +98,8 @@ public class GameManager : MonoBehaviour
                 target.Damage(e.AttackPower);
                 CM.RemoveDead();
             }
+            // ★追加：行動が終わったら次の攻撃パターンへ切り替える
+            e.RotatePattern();
             yield return new WaitForSeconds(0.2f);
         }
         isAiProcessing = false;
