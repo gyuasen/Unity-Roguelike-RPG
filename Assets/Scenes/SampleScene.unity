@@ -3973,6 +3973,10 @@ PrefabInstance:
       propertyPath: baseHP
       value: 1000
       objectReference: {fileID: 0}
+    - target: {fileID: 5257959876856761521, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
+      propertyPath: baseAttack
+      value: 100000
+      objectReference: {fileID: 0}
     - target: {fileID: 6600769500790041290, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
       propertyPath: m_Name
       value: Hero
