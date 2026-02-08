@@ -25,7 +25,16 @@ public class GameManager : MonoBehaviour
     void Start()
     {
         phase = Phase.PlayerCharacterSelection;
-        StartCoroutine(phasePanelUi.PanelAnim("PLAYER TURN"));
+        // ここも yield return が使いたい場合は、Startを IEnumerator に変更するか、
+        // 以下のように演出中は isAiProcessing を true にしておくと安全です
+        StartCoroutine(InitialTurnStart());
+    }
+
+    IEnumerator InitialTurnStart()
+    {
+        isAiProcessing = true;
+        yield return StartCoroutine(phasePanelUi.PanelAnim("PLAYER TURN"));
+        isAiProcessing = false;
     }
 
     void Update()
@@ -73,6 +82,7 @@ public class GameManager : MonoBehaviour
     {
         isAiProcessing = true;
         yield return StartCoroutine(phasePanelUi.PanelAnim("ENEMY TURN"));
+        yield return new WaitForSeconds(0.8f);
 
         var enemies = CM.characters.FindAll(c => c != null && c.isEnemy && !c.IsDead);
         foreach (var e in enemies)

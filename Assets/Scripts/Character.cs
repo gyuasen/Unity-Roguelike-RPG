@@ -31,6 +31,18 @@ public class Character : MonoBehaviour
     [Header("Audio")]
     // ★追加：攻撃が当たった時のSE（インスペクターでセット）
     [SerializeField] private AudioClip hitSe;
+    [SerializeField] private AudioClip footstepSe;
+    private AudioSource footstepSource; // 足音専用のスピーカー
+
+    private void Start()
+    {
+        // 自分に AudioSource がなければ自動で追加して設定する
+        footstepSource = gameObject.AddComponent<AudioSource>();
+        footstepSource.playOnAwake = false;
+        footstepSource.loop = false;
+        footstepSource.clip = footstepSe;
+        footstepSource.volume = 0.8f; // 音量はお好みで
+    }
 
     public Vector2Int position => positionInt;
     public int AttackPower => (status != null) ? status.Attack : at;
@@ -67,6 +79,12 @@ public class Character : MonoBehaviour
             // 0.1f秒かけて次の1マスへ。Ease.Linearで等速移動にするとスムーズ
             if (this == null || !gameObject.activeInHierarchy) yield break;
 
+            // ★修正：前のマスの音を止めてから、新しいマスの音を鳴らす（キレが良くなる）
+            if (footstepSource != null && footstepSe != null)
+            {
+                footstepSource.Stop();
+                footstepSource.Play();
+            }
             // 破棄/無効化に備えて、作る前にDOKill
             transform.DOKill();
 
@@ -76,6 +94,8 @@ public class Character : MonoBehaviour
                 .SetLink(gameObject) // ★重要：GameObjectが消えたら自動Killされる
                 .WaitForCompletion();
         }
+        // ★追加：移動が完全に終わったら音をピタッと止める
+        footstepSource?.Stop();
     }
     public void SetPositionInstant(Vector2Int newPos)
     {

@@ -388,6 +388,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1e1614797c5d94f469fe3caac4a715cb, type: 2}
   - {fileID: 11400000, guid: bf6d63c74e3f294478bdd7894cc4dedf, type: 2}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
+  footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
 --- !u!1 &323363682
 GameObject:
   m_ObjectHideFlags: 0
@@ -749,6 +750,7 @@ MonoBehaviour:
   deathSe: {fileID: 0}
   attackPatterns: []
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
+  footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
 --- !u!114 &586658761
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1237,6 +1239,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1e1614797c5d94f469fe3caac4a715cb, type: 2}
   - {fileID: 11400000, guid: bf6d63c74e3f294478bdd7894cc4dedf, type: 2}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
+  footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
 --- !u!1 &1034469072 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4650556726044772214, guid: 4d33b15da6b078e40a2138687e468bdb, type: 3}
@@ -1270,6 +1273,7 @@ MonoBehaviour:
   deathSe: {fileID: 0}
   attackPatterns: []
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
+  footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
 --- !u!114 &1034469076
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2929,6 +2933,7 @@ MonoBehaviour:
   deathSe: {fileID: 0}
   attackPatterns: []
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
+  footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
 --- !u!114 &1472512369
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3308,6 +3313,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0217df52a00b13b428407b630c56fc39, type: 2}
   - {fileID: 11400000, guid: bf6d63c74e3f294478bdd7894cc4dedf, type: 2}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
+  footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
 --- !u!1 &1827092364
 GameObject:
   m_ObjectHideFlags: 0
@@ -3640,6 +3646,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1e1614797c5d94f469fe3caac4a715cb, type: 2}
   - {fileID: 11400000, guid: bf6d63c74e3f294478bdd7894cc4dedf, type: 2}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
+  footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
 --- !u!1001 &167758042010490284
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3931,6 +3938,10 @@ PrefabInstance:
       propertyPath: moveRange
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 8607004620756034873, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
+      propertyPath: footstepSe
+      value: 
+      objectReference: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
     - target: {fileID: 8607004620756034873, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
       propertyPath: attackRange
       value: 1
@@ -4258,6 +4269,10 @@ PrefabInstance:
       propertyPath: deathSe
       value: 
       objectReference: {fileID: 8300000, guid: 48756615c3fd0d74882dd136e32ec658, type: 3}
+    - target: {fileID: 617249029735618905, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
+      propertyPath: footstepSe
+      value: 
+      objectReference: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
     - target: {fileID: 617249029735618905, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
       propertyPath: attackPattern
       value: 
