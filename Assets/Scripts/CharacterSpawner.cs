@@ -10,7 +10,9 @@ public class CharacterSpawner : MonoBehaviour
 
     // ★追加：ボス専用のプレハブリスト（インスペクターで設定してください）
     public List<GameObject> bossPrefabs;
-
+    // ★追加：インスペクターから 0〜10 の範囲で調整可能にする
+    [Range(0, 10)]
+    [SerializeField] private int safeDistance = 4;
     [Header("Camera Reference")]
     public CameraFollow cameraFollow;
 
@@ -36,12 +38,14 @@ public class CharacterSpawner : MonoBehaviour
 
         // ✅ 既にプレイヤーがいるなら再生成しない
         Character existingPlayer = FindAlivePlayer();
+        Vector2Int playerGridPos;
 
         if (existingPlayer != null)
         {
             // 開始位置へ移動だけする（ポイントは適当な1つを使う）
             Vector3Int p = points[Random.Range(0, points.Count)];
             existingPlayer.SetPositionInstant(new Vector2Int(p.x, p.y));
+            playerGridPos = new Vector2Int(p.x, p.y); // 現在位置を記録
 
             // カメラ追従も既存プレイヤーへ
             if (cameraFollow != null)
@@ -60,9 +64,25 @@ public class CharacterSpawner : MonoBehaviour
 
             if (firstPlayer != null && cameraFollow != null)
                 cameraFollow.SetTarget(firstPlayer.transform, snapNow: true);
+
+            // 新しく生成されたプレイヤーの位置を取得
+            Character c = firstPlayer.GetComponent<Character>();
+            playerGridPos = c.position;
         }
 
-        // ✅ ターゲットリスト（ボス or 通常敵）を使って生成
+         // --- 2. 敵の配置前の「安全圏」の確保 ---
+        // ★修正：ハードコードしていた 4 を、インスペクターの変数 safeDistance に変更
+        Vector2Int finalPlayerPos = playerGridPos; // ラムダ式内で使うためのコピー
+
+        points.RemoveAll(p => {
+            int dist = Mathf.Abs(p.x - finalPlayerPos.x) + Mathf.Abs(p.y - finalPlayerPos.y);
+            return dist <= safeDistance;
+        });
+
+        // 保険：もし安全圏を除去しすぎて候補がなくなったら全リストから選ぶ
+        if (points.Count == 0) points = new List<Vector3Int>(availablePositions);
+
+        // --- 3. 敵の配置 ---
         SpawnFromList(targetEnemyList, points, spawnCount, true);
     }
 

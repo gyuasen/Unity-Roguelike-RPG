@@ -3160,6 +3160,7 @@ MonoBehaviour:
   - {fileID: 1656530926}
   - {fileID: 2005168705}
   - {fileID: 302836544}
+  safeDistance: 5
   cameraFollow: {fileID: 519420034}
 --- !u!4 &1948511953
 Transform:
