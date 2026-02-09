@@ -34,6 +34,10 @@ public class Character : MonoBehaviour
     [SerializeField] private AudioClip footstepSe;
     private AudioSource footstepSource;
 
+    [SerializeField] private PlayerEquipment playerEquipment;   // プレイヤーだけ想定
+    [SerializeField] private EquipmentDataSO equipmentDataSO;    // マスタ参照
+
+
     public Vector2Int position => positionInt;
 
     // ★PlayerStatus前提（敵も持たせる）
@@ -47,8 +51,9 @@ public class Character : MonoBehaviour
 
     private void Awake()
     {
-        // ★敵/味方問わず、付いていれば使う
         status = GetComponent<PlayerStatus>();
+        // ★敵/味方問わず、付いていれば使う
+        playerEquipment = GetComponent<PlayerEquipment>();
     }
 
     private void Start()
@@ -64,11 +69,27 @@ public class Character : MonoBehaviour
     {
         get
         {
+            // 1) プレイヤー：武器のAttackPatternを最優先
+            if (!isEnemy && playerEquipment != null && equipmentDataSO != null)
+            {
+                var w = playerEquipment.Weapon;
+                if (w != null)
+                {
+                    var master = equipmentDataSO.GetEquipmentByID(w.masterID);
+                    if (master != null && master.AttackPattern != null && master.AttackPattern.offsets.Count > 0)
+                        return master.AttackPattern;
+                }
+            }
+
+            // 2) ボス：ローテパターン
             if (attackPatterns != null && attackPatterns.Count > 0)
                 return attackPatterns[currentPatternIndex];
+
+            // 3) 既存の固定パターン
             return attackPattern;
         }
     }
+
 
     public void RotatePattern()
     {

@@ -24,6 +24,8 @@ MonoBehaviour:
     criticalRate: 0
     criticalDamage: 0
     evadeRate: 0
+    attackPattern: {fileID: 11400000, guid: 0217df52a00b13b428407b630c56fc39, type: 2}
+    fallbackAttackRange: 1
   - equipmentID: 2
     equipmentName: "\u92ED\u3044\u5263"
     description: "\u3088\u304F\u7814\u304C\u308C\u305F\u5263"
@@ -35,6 +37,8 @@ MonoBehaviour:
     criticalRate: 0.05
     criticalDamage: 0
     evadeRate: 0
+    attackPattern: {fileID: 0}
+    fallbackAttackRange: 1
   - equipmentID: 3
     equipmentName: "\u9244\u306E\u8DB3\u3042\u3066"
     description: "\u9244\u3067\u3067\u304D\u305F\u8DB3\u3042\u3066"
@@ -46,6 +50,8 @@ MonoBehaviour:
     criticalRate: 0
     criticalDamage: 0
     evadeRate: 0
+    attackPattern: {fileID: 0}
+    fallbackAttackRange: 1
   - equipmentID: 4
     equipmentName: "\u515C"
     description: 
@@ -57,6 +63,8 @@ MonoBehaviour:
     criticalRate: 0
     criticalDamage: 0
     evadeRate: 0
+    attackPattern: {fileID: 0}
+    fallbackAttackRange: 1
   - equipmentID: 5
     equipmentName: "\u9752\u3044\u6307\u8F2A"
     description: "\u9752\u3044\u7D20\u6750\u3067\u3067\u304D\u305F\u6307\u8F2A"
@@ -68,6 +76,8 @@ MonoBehaviour:
     criticalRate: 0
     criticalDamage: 0
     evadeRate: 0
+    attackPattern: {fileID: 0}
+    fallbackAttackRange: 1
   - equipmentID: 6
     equipmentName: "\u8D64\u3044\u6307\u8F2A"
     description: 
@@ -79,3 +89,5 @@ MonoBehaviour:
     criticalRate: 0
     criticalDamage: 0
     evadeRate: 0
+    attackPattern: {fileID: 0}
+    fallbackAttackRange: 1

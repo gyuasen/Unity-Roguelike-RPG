@@ -351,6 +351,8 @@ MonoBehaviour:
   movePattern: {fileID: 0}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
+  playerEquipment: {fileID: 0}
+  equipmentDataSO: {fileID: 0}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -505,6 +507,8 @@ MonoBehaviour:
   movePattern: {fileID: 0}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
+  playerEquipment: {fileID: 0}
+  equipmentDataSO: {fileID: 0}
 --- !u!114 &586658761
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -839,6 +843,8 @@ MonoBehaviour:
   movePattern: {fileID: 0}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
+  playerEquipment: {fileID: 0}
+  equipmentDataSO: {fileID: 0}
 --- !u!1 &1034469072 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4650556726044772214, guid: 4d33b15da6b078e40a2138687e468bdb, type: 3}
@@ -872,6 +878,8 @@ MonoBehaviour:
   movePattern: {fileID: 0}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
+  playerEquipment: {fileID: 0}
+  equipmentDataSO: {fileID: 0}
 --- !u!114 &1034469076
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1639,6 +1647,8 @@ MonoBehaviour:
   movePattern: {fileID: 0}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
+  playerEquipment: {fileID: 0}
+  equipmentDataSO: {fileID: 0}
 --- !u!114 &1472512369
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2017,6 +2027,8 @@ MonoBehaviour:
   movePattern: {fileID: 0}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
+  playerEquipment: {fileID: 0}
+  equipmentDataSO: {fileID: 0}
 --- !u!1 &1827092364
 GameObject:
   m_ObjectHideFlags: 0
@@ -2261,6 +2273,8 @@ MonoBehaviour:
   movePattern: {fileID: 0}
   hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
+  playerEquipment: {fileID: 0}
+  equipmentDataSO: {fileID: 0}
 --- !u!1001 &167758042010490284
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2899,6 +2913,10 @@ PrefabInstance:
       propertyPath: attackPattern
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 617249029735618905, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
+      propertyPath: equipmentDataSO
+      value: 
+      objectReference: {fileID: 11400000, guid: 83469f33217134e47845bee8db02673f, type: 2}
     - target: {fileID: 3757948610163757283, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
       propertyPath: m_LocalPosition.x
       value: -235.30122

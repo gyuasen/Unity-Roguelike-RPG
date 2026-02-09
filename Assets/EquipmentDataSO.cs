@@ -65,7 +65,12 @@ public class EquipmentDataSO : ScriptableObject
         [SerializeField] private float criticalDamage;
         [SerializeField] private float evadeRate;
 
-        // ===== Getter =====
+        [Header("Combat")]
+        [SerializeField] private AttackPattern attackPattern; // この武器の攻撃範囲
+        [SerializeField] private int fallbackAttackRange = 1; // パターンが無い時用（ひし形）
+
+        public AttackPattern AttackPattern => attackPattern;
+        public int FallbackAttackRange => fallbackAttackRange;
         public int EquipmentID => equipmentID;
         public string EquipmentName => equipmentName;
         public string Description => description;
