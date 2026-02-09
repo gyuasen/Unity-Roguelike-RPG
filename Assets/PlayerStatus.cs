@@ -30,8 +30,11 @@ public class PlayerStatus : MonoBehaviour
     [SerializeField, HideInInspector] private int currentHP;
     [SerializeField, HideInInspector] private int currentMP;
 
+    [Header("Turn Buffs")]
     [SerializeField] private int attackBuff;
+    [SerializeField] private int defenseBuff;
     private Coroutine attackBuffCoroutine;
+    private Coroutine defenseBuffCoroutine;
 
     public int Level => level;
     public int CurrentExp => currentExp;
@@ -40,8 +43,11 @@ public class PlayerStatus : MonoBehaviour
     public int MaxHP => baseHP + EquipHP;
     public int MaxMP => baseMP + EquipMP;
 
+    private int attackBuffTurnsLeft;
+    private int defenseBuffTurnsLeft;
+
     public int Attack => baseAttack + EquipAttack + attackBuff;
-    public int Defense => baseDefense + EquipDefense;
+    public int Defense => baseDefense + EquipDefense + defenseBuff;
 
     public float CriticalRate => baseCritical + EquipCritical;
     public float CriticalDamage => baseCriticalDamage + EquipCriticalDamage; // ★base+equip
@@ -222,27 +228,47 @@ public class PlayerStatus : MonoBehaviour
             OnDied?.Invoke();
     }
 
-    public void AddAttackBuff(int amount, float duration)
+    public void AddDefenseBuffTurns(int amount, int turns)
     {
-        if (amount <= 0 || duration <= 0f) return;
+        if (amount <= 0 || turns <= 0) return;
 
-        if (attackBuffCoroutine != null)
-            StopCoroutine(attackBuffCoroutine);
+        defenseBuff = Mathf.Max(defenseBuff, amount);
+        defenseBuffTurnsLeft = Mathf.Max(defenseBuffTurnsLeft, turns);
+        OnStatusChanged?.Invoke();
+    }
+    public void AddAttackBuffTurns(int amount, int turns)
+    {
+        if (amount <= 0 || turns <= 0) return;
 
-        attackBuffCoroutine = StartCoroutine(AttackBuffRoutine(amount, duration));
+        attackBuff = Mathf.Max(attackBuff, amount);      // 上書き方式（強い方優先）
+        attackBuffTurnsLeft = Mathf.Max(attackBuffTurnsLeft, turns);
+        OnStatusChanged?.Invoke();
     }
 
-    private IEnumerator AttackBuffRoutine(int amount, float duration)
+    public void TickTurnBuffs()
     {
-        attackBuff += amount;
-        OnStatusChanged?.Invoke();
+        bool changed = false;
 
-        yield return new WaitForSeconds(duration);
+        if (attackBuffTurnsLeft > 0)
+        {
+            attackBuffTurnsLeft--;
+            if (attackBuffTurnsLeft <= 0)
+            {
+                attackBuff = 0;
+                changed = true;
+            }
+        }
 
-        attackBuff -= amount;
-        attackBuff = Mathf.Max(0, attackBuff);
-        OnStatusChanged?.Invoke();
+        if (defenseBuffTurnsLeft > 0)
+        {
+            defenseBuffTurnsLeft--;
+            if (defenseBuffTurnsLeft <= 0)
+            {
+                defenseBuff = 0;
+                changed = true;
+            }
+        }
 
-        attackBuffCoroutine = null;
+        if (changed) OnStatusChanged?.Invoke();
     }
 }

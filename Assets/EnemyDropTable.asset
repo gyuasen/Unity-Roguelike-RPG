@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EnemyDropTable
   m_EditorClassIdentifier: 
   dropChance: 1
-  itemChance: 0
+  itemChance: 1
   useCustomItemPool: 0
   itemIDs: []
   useCustomEquipmentPool: 0

@@ -122,6 +122,11 @@ public class GameManager : MonoBehaviour
 
         isAiProcessing = false;
         phase = Phase.PlayerCharacterSelection;
+
+        // 敵ターン終了 → 次のプレイヤーターン開始なので、ここでターン経過
+        var ps = PlayerRuntime.CurrentStatus;
+        if (ps != null) ps.TickTurnBuffs();
+
         yield return StartCoroutine(phasePanelUi.PanelAnim("PLAYER TURN"));
     }
 
