@@ -1486,7 +1486,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8eb50e9c7ff14b1489d381d9b2e42ae9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  PlaySceneName: main
+  PlaySceneName: SampleScene
 --- !u!4 &1825369745
 Transform:
   m_ObjectHideFlags: 0
