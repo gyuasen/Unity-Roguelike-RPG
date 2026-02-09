@@ -8,8 +8,8 @@ public class PlayerStatus : MonoBehaviour
     public event Action OnDied;
 
     [Header("Reference")]
-    [SerializeField] private PlayerEquipment equipment;
-    [SerializeField] private EquipmentDataSO equipmentDataSO;
+    [SerializeField] private PlayerEquipment equipment;          // 敵はnullでもOK
+    [SerializeField] private EquipmentDataSO equipmentDataSO;    // 敵はnullでもOK
 
     [Header("Level / EXP")]
     [SerializeField] private int level = 1;
@@ -21,14 +21,20 @@ public class PlayerStatus : MonoBehaviour
     [SerializeField] private int baseMP = 30;
     [SerializeField] private int baseAttack = 10;
     [SerializeField] private int baseDefense = 5;
+
     [SerializeField] private float baseCritical = 0.05f;
+    [SerializeField] private float baseCriticalDamage = 0.50f; // ★追加：クリダメ(例: 0.5 = +50%)
+
     [SerializeField] private float baseEvasion = 0.03f;
 
     [SerializeField, HideInInspector] private int currentHP;
     [SerializeField, HideInInspector] private int currentMP;
 
+    [Header("Turn Buffs")]
     [SerializeField] private int attackBuff;
+    [SerializeField] private int defenseBuff;
     private Coroutine attackBuffCoroutine;
+    private Coroutine defenseBuffCoroutine;
 
     public int Level => level;
     public int CurrentExp => currentExp;
@@ -37,10 +43,14 @@ public class PlayerStatus : MonoBehaviour
     public int MaxHP => baseHP + EquipHP;
     public int MaxMP => baseMP + EquipMP;
 
+    private int attackBuffTurnsLeft;
+    private int defenseBuffTurnsLeft;
+
     public int Attack => baseAttack + EquipAttack + attackBuff;
-    public int Defense => baseDefense + EquipDefense;
+    public int Defense => baseDefense + EquipDefense + defenseBuff;
 
     public float CriticalRate => baseCritical + EquipCritical;
+    public float CriticalDamage => baseCriticalDamage + EquipCriticalDamage; // ★base+equip
     public float EvasionRate => baseEvasion + EquipEvasion;
 
     public int CurrentHP => currentHP;
@@ -48,17 +58,14 @@ public class PlayerStatus : MonoBehaviour
 
     public bool IsDead => currentHP <= 0;
 
+    // 装備が無い(敵など)場合は0
     public int EquipHP => SumInt(e => e.TotalHP(equipmentDataSO));
     public int EquipMP => SumInt(e => e.TotalMP(equipmentDataSO));
     public int EquipAttack => SumInt(e => e.TotalAttack(equipmentDataSO));
     public int EquipDefense => SumInt(e => e.TotalDefense(equipmentDataSO));
     public float EquipCritical => SumFloat(e => e.TotalCritical(equipmentDataSO));
     public float EquipEvasion => SumFloat(e => e.TotalEvasion(equipmentDataSO));
-
     public float EquipCriticalDamage => SumFloat(e => e.TotalCriticalDamage(equipmentDataSO));
-    public float CriticalDamage => EquipCriticalDamage; // baseが欲しければ baseCriticalDamage を追加して足す
-
-
 
     private void Awake()
     {
@@ -67,50 +74,12 @@ public class PlayerStatus : MonoBehaviour
 
     private void Start()
     {
-        // 既にAwakeで初期化済みなら安全だが、保険で呼んでもOK
         InitIfNeeded();
         OnStatusChanged?.Invoke();
     }
-    public void AddExp(int amount)
-    {
-        if (amount <= 0) return;
-
-        currentExp += amount;
-
-        // レベルアップ判定
-        while (currentExp >= expToNextLevel)
-        {
-            currentExp -= expToNextLevel;
-            LevelUp();
-        }
-
-        OnStatusChanged?.Invoke();
-    }
-
-    private void LevelUp()
-    {
-        level++;
-
-        // 次の必要EXP（お好みで調整）
-        expToNextLevel = Mathf.RoundToInt(expToNextLevel * 1.2f);
-
-        // ついでに成長（必要なら）
-        baseHP += 5;
-        baseAttack += 1;
-        baseDefense += 1;
-
-        // レベルアップでHP/MPは「回復させる or させない」選べる
-        // 回復させたいなら：
-        // currentHP = MaxHP;
-        // currentMP = MaxMP;
-
-        Debug.Log($"[LEVEL UP] Lv{level}  NextEXP={expToNextLevel}");
-    }
-
 
     private void InitIfNeeded()
     {
-        // すでに正のHPなら触らない（ロード・継続にも対応しやすい）
         if (currentHP > 0) return;
 
         int hpInit = MaxHP;
@@ -129,7 +98,6 @@ public class PlayerStatus : MonoBehaviour
         OnStatusChanged?.Invoke();
     }
 
-
     private void OnEnable()
     {
         if (equipment != null)
@@ -144,17 +112,51 @@ public class PlayerStatus : MonoBehaviour
 
     private void OnEquipmentChanged()
     {
-        // 装備変更でMaxが変わるので「回復」ではなく「はみ出しだけ調整」
+        // ★回復しない：はみ出しだけ調整
         currentHP = Mathf.Min(currentHP, MaxHP);
         currentMP = Mathf.Min(currentMP, MaxMP);
+        OnStatusChanged?.Invoke();
+    }
+
+    public void AddExp(int amount)
+    {
+        if (amount <= 0) return;
+
+        currentExp += amount;
+
+        while (currentExp >= expToNextLevel)
+        {
+            currentExp -= expToNextLevel;
+            LevelUp();
+        }
 
         OnStatusChanged?.Invoke();
     }
+
+    private void LevelUp()
+    {
+        level++;
+        expToNextLevel = Mathf.RoundToInt(expToNextLevel * 1.2f);
+
+        baseHP += 5;
+        baseAttack += 1;
+        baseDefense += 1;
+
+        Debug.Log($"[LEVEL UP] Lv{level} NextEXP={expToNextLevel}");
+    }
+
+    /// <summary>
+    /// ★防御＋クリティカル込みで「最終被ダメ」を返す
+    /// attackerCritDamage は「+何%か」（例: 0.5 = +50%）
+    /// </summary>
     public int CalculateDamageTaken(int rawAttack, float attackerCritRate, float attackerCritDamage, out bool isCrit)
     {
         int def = Defense;
+
+        // 防御軽減（最低1ダメ）
         int reduced = Mathf.Max(1, rawAttack - def);
 
+        // クリ判定
         float roll = UnityEngine.Random.value;
         isCrit = roll < attackerCritRate;
 
@@ -174,8 +176,6 @@ public class PlayerStatus : MonoBehaviour
 
         return reduced;
     }
-
-
 
     private int SumInt(Func<EquipmentInstance, int> selector)
     {
@@ -225,32 +225,50 @@ public class PlayerStatus : MonoBehaviour
         OnStatusChanged?.Invoke();
 
         if (currentHP <= 0)
-        {
             OnDied?.Invoke();
+    }
+
+    public void AddDefenseBuffTurns(int amount, int turns)
+    {
+        if (amount <= 0 || turns <= 0) return;
+
+        defenseBuff = Mathf.Max(defenseBuff, amount);
+        defenseBuffTurnsLeft = Mathf.Max(defenseBuffTurnsLeft, turns);
+        OnStatusChanged?.Invoke();
+    }
+    public void AddAttackBuffTurns(int amount, int turns)
+    {
+        if (amount <= 0 || turns <= 0) return;
+
+        attackBuff = Mathf.Max(attackBuff, amount);      // 上書き方式（強い方優先）
+        attackBuffTurnsLeft = Mathf.Max(attackBuffTurnsLeft, turns);
+        OnStatusChanged?.Invoke();
+    }
+
+    public void TickTurnBuffs()
+    {
+        bool changed = false;
+
+        if (attackBuffTurnsLeft > 0)
+        {
+            attackBuffTurnsLeft--;
+            if (attackBuffTurnsLeft <= 0)
+            {
+                attackBuff = 0;
+                changed = true;
+            }
         }
-    }
 
-    public void AddAttackBuff(int amount, float duration)
-    {
-        if (amount <= 0 || duration <= 0f) return;
+        if (defenseBuffTurnsLeft > 0)
+        {
+            defenseBuffTurnsLeft--;
+            if (defenseBuffTurnsLeft <= 0)
+            {
+                defenseBuff = 0;
+                changed = true;
+            }
+        }
 
-        if (attackBuffCoroutine != null)
-            StopCoroutine(attackBuffCoroutine);
-
-        attackBuffCoroutine = StartCoroutine(AttackBuffRoutine(amount, duration));
-    }
-
-    private IEnumerator AttackBuffRoutine(int amount, float duration)
-    {
-        attackBuff += amount;
-        OnStatusChanged?.Invoke();
-
-        yield return new WaitForSeconds(duration);
-
-        attackBuff -= amount;
-        attackBuff = Mathf.Max(0, attackBuff);
-        OnStatusChanged?.Invoke();
-
-        attackBuffCoroutine = null;
+        if (changed) OnStatusChanged?.Invoke();
     }
 }

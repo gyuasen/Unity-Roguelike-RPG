@@ -6,6 +6,16 @@ using UnityEngine;
 public class ItemDataSO : ScriptableObject
 {
     public List<ItemData> ItemDatasList = new();
+    public enum ItemEffectType
+    {
+        HealHP,
+        HealMP,
+        BuffAttack,
+        BuffDefense,
+        // ’Ç‰Á—áF
+        // Revive,
+        // HealHPPercent,
+    }
 
     [System.Serializable]
     public class ItemData
@@ -16,21 +26,33 @@ public class ItemDataSO : ScriptableObject
         [SerializeField] private string effect;
         [SerializeField] private ItemRarity rarity;
 
+        [Header("Effect Type")]
+        [SerializeField] private ItemEffectType effectType;
+
         [Header("Heal")]
         [SerializeField] private int healAmount;
 
         [Header("Buff")]
         [SerializeField] private int attackBuffAmount;
-        [SerializeField] private float buffDuration;
+        [SerializeField] private int defenseBuffAmount;
+        [SerializeField] private int buffTurns = 1;
+
+        [Header("Cost")]
+        [SerializeField] private int hpCost = 0;
+
 
         public int ItemID => itemID;
         public string ItemName => itemName;
         public string Effect => effect;
         public ItemRarity Rarity => rarity;
-
+        public ItemEffectType EffectType => effectType;
         public int HealAmount => healAmount;
         public int AttackBuffAmount => attackBuffAmount;
-        public float BuffDuration => buffDuration;
+
+        public int DefenseBuffAmount => defenseBuffAmount;
+        public int BuffTurns => buffTurns;
+
+        public int HpCost => hpCost;
     }
 
 
