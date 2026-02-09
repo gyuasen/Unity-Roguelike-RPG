@@ -353,12 +353,12 @@ MonoBehaviour:
   level: 1
   currentExp: 0
   expToNextLevel: 100
-  baseHP: 100
-  baseMP: 30
-  baseAttack: 10
-  baseDefense: 5
-  baseCritical: 0.05
-  baseEvasion: 0.03
+  baseHP: 300
+  baseMP: 0
+  baseAttack: 30
+  baseDefense: 0
+  baseCritical: 0
+  baseEvasion: 0
   currentHP: 0
   currentMP: 0
   attackBuff: 0
@@ -380,7 +380,7 @@ MonoBehaviour:
   attackRange: 1
   attackPattern: {fileID: 11400000, guid: bf6d63c74e3f294478bdd7894cc4dedf, type: 2}
   isEnemy: 1
-  status: {fileID: 0}
+  status: {fileID: 302836548}
   positionInt: {x: 0, y: 0}
   deathSe: {fileID: 0}
   attackPatterns:
@@ -796,8 +796,8 @@ MonoBehaviour:
   level: 1
   currentExp: 0
   expToNextLevel: 100
-  baseHP: 100
-  baseMP: 30
+  baseHP: 20
+  baseMP: 0
   baseAttack: 10
   baseDefense: 5
   baseCritical: 0.05
@@ -1206,12 +1206,12 @@ MonoBehaviour:
   level: 1
   currentExp: 0
   expToNextLevel: 100
-  baseHP: 100
-  baseMP: 30
-  baseAttack: 10
-  baseDefense: 5
-  baseCritical: 0.05
-  baseEvasion: 0.03
+  baseHP: 150
+  baseMP: 0
+  baseAttack: 20
+  baseDefense: 10
+  baseCritical: 0
+  baseEvasion: 0
   currentHP: 0
   currentMP: 0
   attackBuff: 0
@@ -1321,12 +1321,12 @@ MonoBehaviour:
   level: 1
   currentExp: 0
   expToNextLevel: 100
-  baseHP: 100
-  baseMP: 30
+  baseHP: 30
+  baseMP: 0
   baseAttack: 10
-  baseDefense: 5
-  baseCritical: 0.05
-  baseEvasion: 0.03
+  baseDefense: 0
+  baseCritical: 0
+  baseEvasion: 0
   currentHP: 0
   currentMP: 0
   attackBuff: 0
@@ -2982,12 +2982,12 @@ MonoBehaviour:
   level: 1
   currentExp: 0
   expToNextLevel: 100
-  baseHP: 100
-  baseMP: 30
+  baseHP: 10
+  baseMP: 0
   baseAttack: 10
-  baseDefense: 5
-  baseCritical: 0.05
-  baseEvasion: 0.03
+  baseDefense: 0
+  baseCritical: 0
+  baseEvasion: 0
   currentHP: 0
   currentMP: 0
   attackBuff: 0
@@ -3283,12 +3283,12 @@ MonoBehaviour:
   level: 1
   currentExp: 0
   expToNextLevel: 100
-  baseHP: 100
-  baseMP: 30
-  baseAttack: 10
-  baseDefense: 5
-  baseCritical: 0.05
-  baseEvasion: 0.03
+  baseHP: 200
+  baseMP: 0
+  baseAttack: 30
+  baseDefense: 15
+  baseCritical: 0
+  baseEvasion: 0
   currentHP: 0
   currentMP: 0
   attackBuff: 0
@@ -3310,7 +3310,7 @@ MonoBehaviour:
   attackRange: 1
   attackPattern: {fileID: 11400000, guid: bf6d63c74e3f294478bdd7894cc4dedf, type: 2}
   isEnemy: 1
-  status: {fileID: 0}
+  status: {fileID: 1656530930}
   positionInt: {x: 0, y: 0}
   deathSe: {fileID: 0}
   attackPatterns:
@@ -3591,12 +3591,12 @@ MonoBehaviour:
   level: 1
   currentExp: 0
   expToNextLevel: 100
-  baseHP: 100
-  baseMP: 30
-  baseAttack: 10
-  baseDefense: 5
-  baseCritical: 0.05
-  baseEvasion: 0.03
+  baseHP: 1
+  baseMP: 0
+  baseAttack: 20
+  baseDefense: 0
+  baseCritical: 0
+  baseEvasion: 0
   currentHP: 0
   currentMP: 0
   attackBuff: 0
@@ -3644,7 +3644,7 @@ MonoBehaviour:
   attackRange: 1
   attackPattern: {fileID: 11400000, guid: bf6d63c74e3f294478bdd7894cc4dedf, type: 2}
   isEnemy: 1
-  status: {fileID: 0}
+  status: {fileID: 2005168707}
   positionInt: {x: 0, y: 0}
   deathSe: {fileID: 0}
   attackPatterns:
