@@ -283,7 +283,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65cdc7acf160af140a7bcef7866906c6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  exp: 10
+  exp: 200
 --- !u!114 &302836547
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -775,7 +775,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65cdc7acf160af140a7bcef7866906c6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  exp: 10
+  exp: 200
 --- !u!114 &823787298
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -987,7 +987,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9d859771c8bad63439fad56576b3cbfd, type: 2}
   - {fileID: 11400000, guid: 0e7f3a297bcf681469267f4d9d0cda7a, type: 2}
   - {fileID: 11400000, guid: 3f915bbd2e9b18a4da39283349a8340c, type: 2}
-  - {fileID: 11400000, guid: 824c77196f305514b85e861b7fbf8980, type: 2}
+  - {fileID: 11400000, guid: 5af63bf7afeba0447813a3783f9bd302, type: 2}
+  - {fileID: 11400000, guid: 81dc3199febdc7f49ae9e9ef2950a03a, type: 2}
+  - {fileID: 11400000, guid: f85546c4e4644f94d9c481578f1f92bd, type: 2}
   mapWidth: 50
   mapHeight: 50
   numRooms: 10
@@ -1453,6 +1455,22 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3437079017966642123, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 1055.1001
+      objectReference: {fileID: 0}
+    - target: {fileID: 3437079017966642123, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 135.0607
+      objectReference: {fileID: 0}
+    - target: {fileID: 3437079017966642123, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 1.237915
+      objectReference: {fileID: 0}
+    - target: {fileID: 3437079017966642123, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -29.786898
+      objectReference: {fileID: 0}
     - target: {fileID: 3440010978847090457, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 0
@@ -1465,9 +1483,33 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 1083833356}
+    - target: {fileID: 5092494823085586332, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 769.61
+      objectReference: {fileID: 0}
+    - target: {fileID: 5092494823085586332, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -330.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6065628288865558341, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6065628288865558341, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6065628288865558341, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6065628288865558341, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6065628288865558341, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 164.8369
+      value: 164.83691
       objectReference: {fileID: 0}
     - target: {fileID: 6065628288865558341, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_SizeDelta.y
@@ -1475,15 +1517,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6065628288865558341, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -493.6815
+      value: 84.899994
       objectReference: {fileID: 0}
     - target: {fileID: 6065628288865558341, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 253.70251
+      value: -22.899994
       objectReference: {fileID: 0}
     - target: {fileID: 6201897334827115736, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_SizeDelta.x
-      value: -1003.325
+      value: -961.9089
       objectReference: {fileID: 0}
     - target: {fileID: 6201897334827115736, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_SizeDelta.y
@@ -1491,11 +1533,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6201897334827115736, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -334.92236
+      value: -313.6319
       objectReference: {fileID: 0}
     - target: {fileID: 6201897334827115736, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 203.55566
+      value: 207.56
       objectReference: {fileID: 0}
     - target: {fileID: 6466144646179091109, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: playerEquipment
@@ -1959,7 +2001,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65cdc7acf160af140a7bcef7866906c6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  exp: 10
+  exp: 200
 --- !u!114 &1656530929
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2021,7 +2063,7 @@ MonoBehaviour:
   positionInt: {x: 0, y: 0}
   deathSe: {fileID: 0}
   attackPatterns:
-  - {fileID: 11400000, guid: 1e1614797c5d94f469fe3caac4a715cb, type: 2}
+  - {fileID: 11400000, guid: 454c31970cba97648af1bd7127350c6d, type: 2}
   - {fileID: 11400000, guid: 0217df52a00b13b428407b630c56fc39, type: 2}
   - {fileID: 11400000, guid: bf6d63c74e3f294478bdd7894cc4dedf, type: 2}
   movePattern: {fileID: 0}
@@ -2174,9 +2216,9 @@ Transform:
   m_Children:
   - {fileID: 1463965252}
   - {fileID: 809239615}
-  - {fileID: 1472512366}
   - {fileID: 586658758}
   - {fileID: 1034469073}
+  - {fileID: 1472512366}
   - {fileID: 823787296}
   - {fileID: 1656530927}
   - {fileID: 2005168706}
@@ -2212,7 +2254,7 @@ MonoBehaviour:
   expToNextLevel: 100
   baseHP: 1
   baseMP: 0
-  baseAttack: 20
+  baseAttack: 100
   baseDefense: 0
   baseCritical: 0
   baseCriticalDamage: 0.5
@@ -2233,7 +2275,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65cdc7acf160af140a7bcef7866906c6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  exp: 10
+  exp: 200
 --- !u!114 &2005168709
 MonoBehaviour:
   m_ObjectHideFlags: 0
