@@ -15,11 +15,11 @@ public class DungeonManager : MonoBehaviour
     [SerializeField] private AudioSource bgmSource;
     [SerializeField] private List<AudioClip> normalBgmList = new List<AudioClip>();
     [SerializeField] private AudioClip bossBgm;
-    [SerializeField] private float fadeDuration = 1.0f; // フェードにかける時間
+    [SerializeField] private float fadeDuration = 1.0f; 
 
     [Range(0f, 1f)]
     [SerializeField] private float targetVolume = 0.4f;
-    // BGMを切り替えるメソッド
+    // BGMを切り替える
     public void UpdateBgm(AudioClip targetClip)
     {
         if (bgmSource == null || targetClip == null) return;
@@ -35,16 +35,16 @@ public class DungeonManager : MonoBehaviour
            .Append(bgmSource.DOFade(targetVolume, fadeDuration));
     }
 
-    // ★追加：通常曲リストからランダムに1曲選ぶメソッド
+    //通常の曲リストからランダムに1曲選ぶ
     public AudioClip GetRandomNormalBgm()
     {
         if (normalBgmList.Count == 0) return null;
         return normalBgmList[Random.Range(0, normalBgmList.Count)];
     }
-    // ボス戦用クリップのゲッター（Mapcreateで使用）
+    // ボス戦用
     public AudioClip BossBgmClip => bossBgm;
 
-    // ★ボス撃破時に呼ぶ停止メソッド
+    //ボス撃破時に停止させるため呼ぶ
     public void StopBgmWithFade()
     {
         if (bgmSource != null)

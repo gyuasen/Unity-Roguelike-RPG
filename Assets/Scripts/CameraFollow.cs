@@ -11,7 +11,7 @@ public class CameraFollow : MonoBehaviour
 
     private IEnumerator Start()
     {
-        // ★最重要：生成・座標確定が終わるのを1フレーム待つ
+        //生成・座標確定が終わるのを1フレーム待つ
         yield return null;
 
         if (target != null)
@@ -25,10 +25,10 @@ public class CameraFollow : MonoBehaviour
     {
         if (target == null) return;
 
-        // まだ準備できてない間は追従しない（寄ってくるのを防ぐ）
+        // まだ準備できてない間は寄ってくるのを防ぐ
         if (!ready)
         {
-            transform.position = target.position + offset; // 念のため常に同期
+            transform.position = target.position + offset;//同期
             return;
         }
 
@@ -36,14 +36,13 @@ public class CameraFollow : MonoBehaviour
         transform.position = Vector3.Lerp(transform.position, targetPos, smoothSpeed * Time.deltaTime);
     }
 
-    // ターゲットを後からセットする用（Spawnerから呼ぶ）
+    // ターゲットを後からセット,Spawnerから呼ぶ
     public void SetTarget(Transform newTarget, bool snapNow = true)
     {
         target = newTarget;
 
         if (snapNow && target != null)
         {
-            // その瞬間にSnapして「寄ってくる」を潰す
             transform.position = target.position + offset;
             ready = true;
         }

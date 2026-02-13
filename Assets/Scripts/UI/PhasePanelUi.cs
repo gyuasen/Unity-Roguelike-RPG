@@ -20,10 +20,10 @@ public class PhasePanelUi : MonoBehaviour
         text.text = messge;
         //1フレーム待機
         yield return new WaitForSeconds(0.5f);
-        //0(0,0,0)に近づける(DOTween) WaitForCompletion:アニメーション終了まで待ってくれる　0.7f
+        //アニメーション終了まで待ってくれる　0.7f
         yield return transform.DORotate(new Vector3(0,0,0),0.7f).WaitForCompletion();
         yield return new WaitForSeconds(1f);
-        //90に戻す(DOTween)
+        //90に戻す
         transform.DORotate(new Vector3(90, 0, 0), 0.7f);
 
         OnEndAnim?.Invoke();

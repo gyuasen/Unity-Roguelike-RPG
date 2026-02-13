@@ -7,7 +7,6 @@ public class CameraAdjuster : MonoBehaviour
         Camera cam = Camera.main;
         if (cam == null) return;
 
-        // šˆÊ’u‚ÍG‚ç‚È‚¢i’Ç]‚Æ‹£‡‚·‚é‚½‚ßj
 
         float screenRatio = (float)Screen.width / Screen.height;
         float targetRatio = (float)width / height;

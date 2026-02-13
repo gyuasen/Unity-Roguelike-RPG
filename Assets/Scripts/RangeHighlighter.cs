@@ -12,7 +12,7 @@ public class RangeHighlighter : MonoBehaviour
 
     public void ClearRange() { if (overlayTilemap != null) overlayTilemap.ClearAllTiles(); }
 
-    // 移動範囲の表示（青）
+    // 移動範囲の表示青色
     public HashSet<Vector2Int> ShowRange(Vector2Int startPos, int moveDistance)
     {
         ClearRange();
@@ -21,10 +21,10 @@ public class RangeHighlighter : MonoBehaviour
         return tiles;
     }
 
-    // ★重要：カスタムパターンまたはひし形射程の表示（赤）
+    //カスタムまたはひし形射程の表示をする赤色
     public void ShowCustomAttackRange(Character c)
     {
-        // ★重要：リスト管理された「現在のパターン」を取得
+        //リスト管理された現在のパターンを取得
         var p = c.CurrentPattern;
 
         if (p != null && p.offsets.Count > 0)
@@ -40,20 +40,20 @@ public class RangeHighlighter : MonoBehaviour
         }
     }
 
-    // 指定された座標リストをタイルマップに描画
+    //指定された座標リストをタイルマップに描画する
     private void DrawTiles(HashSet<Vector2Int> tiles, Color color)
     {
         foreach (var pos in tiles)
         {
             Vector3Int p = new Vector3Int(pos.x, pos.y, 0);
 
-            // タイルが存在する場合のみ描画
+            // タイルが存在する場合のみ描画する
             TileBase tile = baseTilemap.GetTile(p);
             if (tile != null)
             {
                 overlayTilemap.SetTile(p, tile);
 
-                // ★重要：これがないと色が更新されなかったりバグったりします
+                //色が更新されないバグ予防
                 overlayTilemap.SetTileFlags(p, TileFlags.None);
                 overlayTilemap.SetColor(p, color);
             }

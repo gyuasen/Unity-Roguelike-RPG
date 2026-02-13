@@ -15,9 +15,6 @@ public class CharactersManager : MonoBehaviour
         }
         Instance = this;
 
-        // もしシーン再生成や階層移動で残したいならON（不要ならコメントアウトでOK）
-        // DontDestroyOnLoad(gameObject);
-
         Debug.Log($"[CM Awake] this={GetInstanceID()}");
     }
 

@@ -34,16 +34,14 @@ public class Character : MonoBehaviour
     [SerializeField] private AudioClip footstepSe;
     private AudioSource footstepSource;
 
-    [SerializeField] private PlayerEquipment playerEquipment;   // プレイヤーだけ想定
-    [SerializeField] private EquipmentDataSO equipmentDataSO;    // マスタ参照
+    [SerializeField] private PlayerEquipment playerEquipment;
+    [SerializeField] private EquipmentDataSO equipmentDataSO;    
 
 
     public Vector2Int position => positionInt;
 
-    // ★PlayerStatus前提（敵も持たせる）
     public PlayerStatus Status => status;
 
-    // GameManager互換（PlayerStatusが無いなら0にする：事故検知しやすい）
     public int AttackPower => (status != null) ? status.Attack : 0;
     public bool IsDead => (status != null) ? status.IsDead : false;
 
@@ -52,7 +50,6 @@ public class Character : MonoBehaviour
     private void Awake()
     {
         status = GetComponent<PlayerStatus>();
-        // ★敵/味方問わず、付いていれば使う
         playerEquipment = GetComponent<PlayerEquipment>();
     }
 
@@ -69,7 +66,7 @@ public class Character : MonoBehaviour
     {
         get
         {
-            // 1) プレイヤー：武器のAttackPatternを最優先
+            //プレイヤーの武器のAttackPatternを最優先にする
             if (!isEnemy && playerEquipment != null && equipmentDataSO != null)
             {
                 var w = playerEquipment.Weapon;
@@ -81,11 +78,11 @@ public class Character : MonoBehaviour
                 }
             }
 
-            // 2) ボス：ローテパターン
+            //ボスの攻撃パターンのローテーション
             if (attackPatterns != null && attackPatterns.Count > 0)
                 return attackPatterns[currentPatternIndex];
 
-            // 3) 既存の固定パターン
+            //既存の固定パターン
             return attackPattern;
         }
     }
@@ -102,7 +99,7 @@ public class Character : MonoBehaviour
         currentPatternIndex = nextIndex;
     }
 
-    // ★攻撃可能判定（パターン優先）
+    //攻撃可能判定（パターン優先）
     public bool CanAttack(Vector2Int targetPos)
     {
         var p = CurrentPattern;
@@ -153,7 +150,6 @@ public class Character : MonoBehaviour
         if (sr != null) sr.color = isSelected ? Color.yellow : Color.white;
     }
 
-    // ★ここは「受けるだけ」にする（計算は外側で済ませて value を渡す）
     public void Damage(int value)
     {
         if (value <= 0) return;

@@ -31,7 +31,7 @@ public class Mapcreate : MonoBehaviour
 
     void Start()
     {
-        // DontDestroyのDungeonManagerが古い参照を持つ事故を防ぐ
+        // DontDestroyのDungeonManagerにより古い参照を持つ場合の事故を防ぐ
         if (DungeonManager.Instance != null)
             DungeonManager.Instance.SetMapCreator(this);
 
@@ -40,7 +40,7 @@ public class Mapcreate : MonoBehaviour
 
     public int GetTileAt(Vector3Int pos)
     {
-        // dungeonDataが生成前、または範囲外なら即座に返す
+        // dungeonDataが生成前、または範囲外なら即座に返すようにする
         if (dungeonData == null) return -1;
         if (pos.x < 0 || pos.x >= mapWidth || pos.y < 0 || pos.y >= mapHeight) return -1;
 
@@ -54,7 +54,7 @@ public class Mapcreate : MonoBehaviour
         int floor = DungeonManager.Instance.currentFloor;
 
         bool isBossFloor = (floor % 5 == 0);
-        // 2. タイルとBGMの決定
+        //タイルとBGMの決定
         if (isBossFloor)
         {
             // ボス階ならボスBGM
@@ -65,9 +65,9 @@ public class Mapcreate : MonoBehaviour
         }
         else if (floor == 1 || (floor - 1) % 5 == 0)
         {
-            // 最初の階、またはバイオーム切り替えタイミングなら
+            //最初の階、または5n+1階層になるたび切り替え
             currentFloorTile = PickRandomDifferentTile();
-            // ★通常曲リストからランダムに選んで再生
+            //通常の曲リストからランダムに選んで再生
             AudioClip nextBgm = DungeonManager.Instance.GetRandomNormalBgm();
             DungeonManager.Instance.UpdateBgm(nextBgm);
         }
@@ -170,28 +170,27 @@ public class Mapcreate : MonoBehaviour
     {
         tilemap.ClearAllTiles();
 
-        // ★設定：マップの外側をどれくらい壁で埋めるか（画面外をカバーする余白）
+        //マップの外側をどれくらい壁で埋めるか。画面外をカバーのため
         int margin = 15;
 
-        // -margin から mapWidth + margin までループを広げる
         for (int x = -margin; x < mapWidth + margin; x++)
         {
             for (int y = -margin; y < mapHeight + margin; y++)
             {
                 Vector3Int p = new Vector3Int(x, y, 0);
 
-                // 本来のマップ範囲内かどうかを判定
+                //本来のマップ範囲内かどうかを判定
                 bool isInsideMap = (x >= 0 && x < mapWidth && y >= 0 && y < mapHeight);
 
                 if (isInsideMap && dungeonData[x, y] == 1)
                 {
-                    // 床を設置
+                    //床を設置
                     tilemap.SetTile(p, f);
                     floorPositions.Add(p);
                 }
                 else
                 {
-                    // マップ外、またはマップ内の壁データ部分はすべて壁で埋める
+                    //マップ外、またはマップ内の壁データの部分はすべて壁で埋める
                     tilemap.SetTile(p, wallTile);
                 }
             }

@@ -1,4 +1,4 @@
-// GameManager.cs（クリティカル & 防御の適用部分だけ差し替え済み・全文）
+
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
