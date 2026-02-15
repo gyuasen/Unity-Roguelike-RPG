@@ -391,10 +391,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
+  m_fontSize: 34.5
   m_fontSizeBase: 36
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -407,9 +407,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
@@ -1323,10 +1323,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
+  m_fontSize: 34.5
   m_fontSizeBase: 36
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -1339,9 +1339,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_enableWordWrapping: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
@@ -2556,12 +2556,24 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1463965259}
     - target: {fileID: 2181481682841868270, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2181481682841868270, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2181481682841868270, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2181481682841868270, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_SizeDelta.x
       value: -737.196
       objectReference: {fileID: 0}
     - target: {fileID: 2181481682841868270, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_SizeDelta.y
-      value: -0.000045776
+      value: -0.000045776367
       objectReference: {fileID: 0}
     - target: {fileID: 2181481682841868270, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -2594,6 +2606,10 @@ PrefabInstance:
     - target: {fileID: 3437079017966642123, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_SizeDelta.y
       value: 135.0607
+      objectReference: {fileID: 0}
+    - target: {fileID: 3437079017966642123, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.64293987
       objectReference: {fileID: 0}
     - target: {fileID: 3437079017966642123, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -3993,7 +4009,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3626594078014083664, guid: 3e86851dd39b00849a3210e30024cbb4, type: 3}
       propertyPath: m_Name
-      value: Goremu
+      value: "\u30B4\u30FC\u30EC\u30E0"
       objectReference: {fileID: 0}
     - target: {fileID: 7612957286225227196, guid: 3e86851dd39b00849a3210e30024cbb4, type: 3}
       propertyPath: m_LocalPosition.x
@@ -4062,7 +4078,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1497907345764889837, guid: 4774c63ea68a1c942bd4713d90e9088c, type: 3}
       propertyPath: m_Name
-      value: Ghost
+      value: "\u30B4\u30FC\u30B9\u30C8"
       objectReference: {fileID: 0}
     - target: {fileID: 5015384166049431348, guid: 4774c63ea68a1c942bd4713d90e9088c, type: 3}
       propertyPath: m_LocalPosition.x
@@ -4179,7 +4195,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8009493400473211461, guid: 9bb899487752e2248be4981ac1be2744, type: 3}
       propertyPath: m_Name
-      value: Skeleton
+      value: "\u30B9\u30B1\u30EB\u30C8\u30F3"
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4208,7 +4224,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4618746133862032065, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
       propertyPath: m_Name
-      value: Magician
+      value: "\u30DE\u30B8\u30B7\u30E3\u30F3"
       objectReference: {fileID: 0}
     - target: {fileID: 6858497370713905232, guid: 4112f267fc9d2d846aadbc8beaa30f97, type: 3}
       propertyPath: m_LocalPosition.x
@@ -4343,7 +4359,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1504122375312735558, guid: 14b24a2679cfb8643998e53e1d4d8244, type: 3}
       propertyPath: m_Name
-      value: Kuro
+      value: "\u30B7\u30E3\u30C9\u30A6\u30DC\u30FC\u30F3"
       objectReference: {fileID: 0}
     - target: {fileID: 6460095471828031909, guid: 14b24a2679cfb8643998e53e1d4d8244, type: 3}
       propertyPath: m_SortingOrder
@@ -4420,7 +4436,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8376225355369900588, guid: ebc0e03dbf50cbe4e8c2dd9ebf8291fb, type: 3}
       propertyPath: m_Name
-      value: Keruberosu
+      value: "\u30B1\u30EB\u30D9\u30ED\u30B9"
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4449,7 +4465,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4650556726044772214, guid: 4d33b15da6b078e40a2138687e468bdb, type: 3}
       propertyPath: m_Name
-      value: Pink
+      value: "\u30A2\u30B7\u30C3\u30C9\u30DC\u30FC\u30F3"
       objectReference: {fileID: 0}
     - target: {fileID: 7121432277753041966, guid: 4d33b15da6b078e40a2138687e468bdb, type: 3}
       propertyPath: m_LocalPosition.x
@@ -4526,7 +4542,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5134364114573177286, guid: b57b51a3349ea28479f32768589df7bc, type: 3}
       propertyPath: m_Name
-      value: Minotaurosu
+      value: "\u30DF\u30CE\u30BF\u30A6\u30ED\u30B9"
       objectReference: {fileID: 0}
     - target: {fileID: 8639836624817750952, guid: b57b51a3349ea28479f32768589df7bc, type: 3}
       propertyPath: m_LocalPosition.x

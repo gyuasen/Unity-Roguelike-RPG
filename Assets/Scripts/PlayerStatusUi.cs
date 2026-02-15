@@ -40,8 +40,9 @@ public class PlayerStatusUi : MonoBehaviour
             if (canvasGroup != null)
             {
                 canvasGroup.DOKill();
-                canvasGroup.alpha = 1f; // セットされた瞬間に見えるようにする
+                canvasGroup.alpha = 0f; // セットされた瞬間に見えるようにする
             }
+            if (damageText != null) damageText.text = "";
         }
     }
 

@@ -15,7 +15,8 @@ public class GameManager : MonoBehaviour
 
     [Header("UI References")]
     [SerializeField] private PlayerStatusUi playerstatus; 
-    [SerializeField] private PlayerStatusUi enemystatus; 
+    [SerializeField] private PlayerStatusUi enemystatus;
+
     public Mapcreate mapData;
     public RangeHighlighter highlighter;
     public Grid grid;
@@ -66,11 +67,15 @@ public class GameManager : MonoBehaviour
 
     void HandleEnemyHover()
     {
+        // 敵情報の表示フェーズ以外（自ターン選択中など）のみ実行
         if (phase != Phase.PlayerCharacterSelection) return;
+
         Vector2Int pos = GetMouseGridPos();
         Character c = CM.GetCharacter(pos);
-        if (c != null && c.isEnemy)
+
+        if (c != null && c.isEnemy && !c.IsDead)
         {
+            // 範囲表示のみを行う（UIへの干渉を削除）
             highlighter.ShowRange(c.position, c.moveRange);
             highlighter.ShowCustomAttackRange(c);
         }

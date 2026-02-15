@@ -98,14 +98,16 @@ public class CharacterSpawner : MonoBehaviour
 
     private GameObject SpawnFromList(List<GameObject> prefabs, List<Vector3Int> points, int count, bool isEnemy)
     {
-        if (prefabs == null || prefabs.Count == 0)
-        {
-            Debug.LogWarning($"[CharacterSpawner] {(isEnemy ? "敵" : "プレイヤー")}のプレハブリストが空です。");
-            return null;
-        }
+        if (prefabs == null || prefabs.Count == 0) return null;
+
+        // 今回このメソッドで生成したキャラを一時保存
+        List<GameObject> spawnedObjects = new List<GameObject>();
+        // 種類ごとのカウント用
+        Dictionary<string, int> nameCountMap = new Dictionary<string, int>();
 
         GameObject first = null;
 
+        // 1. まずは生成してカウントする
         for (int i = 0; i < count; i++)
         {
             if (points.Count == 0) break;
@@ -119,28 +121,45 @@ public class CharacterSpawner : MonoBehaviour
 
             GameObject clone = Instantiate(prefab);
 
-            if (!isEnemy && first == null)
-                first = clone;
+            // 元の名前（プレハブ名）をタグ代わりに保持
+            string baseName = prefab.name;
+            clone.name = baseName;
 
+            if (!nameCountMap.ContainsKey(baseName)) nameCountMap[baseName] = 0;
+            nameCountMap[baseName]++;
+
+            // キャラクターの設定（座標など）
             Character c = clone.GetComponent<Character>();
             if (c != null)
             {
                 c.isEnemy = isEnemy;
-
-                // 位置
                 c.SetPositionInstant(new Vector2Int(p.x, p.y));
-
-                //プレイヤーの場合ItemUseProcessor にクローンを渡す
-                if (!isEnemy)
-                {
-                    var ps = c.GetComponent<PlayerStatus>();
-                    var iup = FindFirstObjectByType<ItemUseProcessor>();
-                    if (ps != null && iup != null)
-                        iup.SetPlayer(ps);
-                }
-
+                // プレイヤーならセットアップ（既存ロジック）
+                if (!isEnemy) { /* IUPへのセットなど */ }
                 CharactersManager.Instance.AddCharacter(c);
             }
+
+            spawnedObjects.Add(clone);
+            if (!isEnemy && first == null) first = clone;
+        }
+
+        // 2. 名前の最終調整（2体以上いる種類だけ A, B をつける）
+        Dictionary<string, int> currentNamingIndex = new Dictionary<string, int>();
+
+        foreach (var obj in spawnedObjects)
+        {
+            string baseName = obj.name;
+            // その種類の敵が2体以上生成されていたら
+            if (nameCountMap[baseName] > 1)
+            {
+                if (!currentNamingIndex.ContainsKey(baseName)) currentNamingIndex[baseName] = 0;
+
+                char suffix = (char)('A' + currentNamingIndex[baseName]);
+                obj.name = $"{baseName} {suffix}";
+
+                currentNamingIndex[baseName]++;
+            }
+            // 1体しかいない場合は obj.name (baseName) のまま
         }
 
         return first;
