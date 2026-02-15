@@ -2635,39 +2635,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1850081434402005527, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_AnchoredPosition.x
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-      value: -100
-      objectReference: {fileID: 0}
-    - target: {fileID: 1850081434402005527, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 60
-      objectReference: {fileID: 0}
-    - target: {fileID: 1917337752206025364, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: -51.00006
-      objectReference: {fileID: 0}
-    - target: {fileID: 1917337752206025364, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -19.000061
-      objectReference: {fileID: 0}
-    - target: {fileID: 1999083521156990000, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 39
-=======
       value: -626
       objectReference: {fileID: 0}
     - target: {fileID: 1850081434402005527, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 313
->>>>>>> Stashed changes
-=======
-      value: -626
-      objectReference: {fileID: 0}
-    - target: {fileID: 1850081434402005527, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 313
->>>>>>> Stashed changes
       objectReference: {fileID: 0}
     - target: {fileID: 2056264238608189960, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: playerEquipment
@@ -3251,31 +3223,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7153412796765679093, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_AnchoredPosition.x
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-      value: -100
-      objectReference: {fileID: 0}
-    - target: {fileID: 7153412796765679093, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 180
-      objectReference: {fileID: 0}
-    - target: {fileID: 7175143915155036912, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: -51.00006
-=======
       value: -626
       objectReference: {fileID: 0}
     - target: {fileID: 7153412796765679093, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 420
->>>>>>> Stashed changes
-=======
-      value: -626
-      objectReference: {fileID: 0}
-    - target: {fileID: 7153412796765679093, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 420
->>>>>>> Stashed changes
       objectReference: {fileID: 0}
     - target: {fileID: 7287516787684421364, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: playerEquipment
