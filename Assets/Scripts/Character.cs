@@ -103,9 +103,12 @@ public class Character : MonoBehaviour
     public bool CanAttack(Vector2Int targetPos)
     {
         var p = CurrentPattern;
-        if (p != null && p.offsets.Count > 0)
-            return p.IsInRange(positionInt, targetPos);
+        var map = Object.FindFirstObjectByType<Mapcreate>(); 
 
+        if (p != null && p.offsets.Count > 0)
+            return p.HasLineOfSight(positionInt, targetPos, map);
+
+        // デフォルトの場合もチェック
         int dist = Mathf.Abs(positionInt.x - targetPos.x) + Mathf.Abs(positionInt.y - targetPos.y);
         return dist <= attackRange;
     }

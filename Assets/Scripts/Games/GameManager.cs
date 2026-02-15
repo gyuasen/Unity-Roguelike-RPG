@@ -132,27 +132,56 @@ public class GameManager : MonoBehaviour
 
     Vector2Int CalculateBestMovePos(Character enemy, Vector2Int target)
     {
+        // mapData が Null の場合の予備取得
+        if (mapData == null) mapData = Object.FindFirstObjectByType<Mapcreate>();
+
         HashSet<Vector2Int> range = highlighter.ShowRange(enemy.position, enemy.moveRange);
         highlighter.ClearRange();
+
         Vector2Int best = enemy.position;
         float bestScore = float.MaxValue;
 
+        // 現在の攻撃パターンを取得。Nullならデフォルトのひし形射程として扱う
+        var pattern = enemy.CurrentPattern;
+
         foreach (var p in range)
         {
-            if (CM.GetCharacter(p) != null && p != enemy.position) continue;
+            // 自分自身以外のキャラクターがいる場所はスキップ
+            Character occupant = CM.GetCharacter(p);
+            if (occupant != null && occupant != enemy) continue;
 
-            int dist = GetDistance(p, target);
-            float score;
+            int distToTarget = GetDistance(p, target);
+            float score = 0;
 
-            Vector2Int originalPos = enemy.position;
-            enemy.SetPosition(p);
-            bool canReach = enemy.CanAttack(target);
-            enemy.SetPosition(originalPos);
+            // --- 攻撃可能判定 ---
+            bool canHit = false;
+            if (pattern != null && mapData != null)
+            {
+                // パターンがある場合は視線をチェック
+                canHit = pattern.HasLineOfSight(p, target, mapData);
+            }
+            else
+            {
+                // パターンがない場合は単純な距離（ひし形射程）で判定
+                canHit = distToTarget <= enemy.attackRange;
+            }
 
-            if (canReach) score = dist * 0.1f;
-            else score = dist + 100;
+            if (canHit)
+            {
+                // 【引き撃ち】攻撃が届く中で一番「遠い」場所を優先
+                score = 100f - distToTarget;
+            }
+            else
+            {
+                // 届かないなら近づく
+                score = distToTarget + 500f;
+            }
 
-            if (score < bestScore) { bestScore = score; best = p; }
+            if (score < bestScore)
+            {
+                bestScore = score;
+                best = p;
+            }
         }
         return best;
     }

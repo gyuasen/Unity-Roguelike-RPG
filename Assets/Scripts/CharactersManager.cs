@@ -48,5 +48,4 @@ public class CharactersManager : MonoBehaviour
             }
         }
     }
-
 }
