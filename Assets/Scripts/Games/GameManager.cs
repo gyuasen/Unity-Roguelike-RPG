@@ -14,13 +14,17 @@ public class GameManager : MonoBehaviour
     [SerializeField] PhasePanelUi phasePanelUi;
 
     [Header("UI References")]
-    [SerializeField] private PlayerStatusUi playerstatus; 
+    [SerializeField] private PlayerStatusUi playerstatus;
     [SerializeField] private PlayerStatusUi enemystatus;
 
+
+    [SerializeField] private GameObject acidPrefab;
     public Mapcreate mapData;
     public RangeHighlighter highlighter;
     public Grid grid;
     public Transform cursorVisual;
+
+    public static GameManager Instance { get; private set; }
 
     Character selectedCharacter;
     Character movingCharacter;
@@ -105,6 +109,12 @@ public class GameManager : MonoBehaviour
                 {
                     e.SetPosition(next);
                     yield return StartCoroutine(e.MoveRoutine(path));
+
+                    if (e.name.Contains("アシッド") || e.name.Contains("Acid"))
+                    {
+                        // this.SpawnAcid ではなく GameManager.Instance.SpawnAcid を使う
+                        GameManager.Instance.SpawnAcid(next);
+                    }
                 }
             }
 
@@ -130,6 +140,7 @@ public class GameManager : MonoBehaviour
             yield return new WaitForSeconds(0.2f);
         }
 
+        UpdateAllTraps();
         isAiProcessing = false;
         phase = Phase.PlayerCharacterSelection;
 
@@ -230,7 +241,7 @@ public class GameManager : MonoBehaviour
             if (enemystatus != null && targetStatus != null)
             {
                 // 1. UIのターゲットを「攻撃した敵」に切り替える
-                enemystatus.SetTarget(targetStatus, target.name); 
+                enemystatus.SetTarget(targetStatus, target.name);
             }
 
             int atk = movingCharacter.AttackPower;
@@ -347,6 +358,15 @@ public class GameManager : MonoBehaviour
         {
             movingCharacter.SetPosition(pos);
             hasMoved = true;
+            var traps = Object.FindObjectsByType<AcidTrap>(FindObjectsSortMode.None);
+            foreach (var t in traps)
+            {
+                if (t.gridPos == pos)
+                {
+                    movingCharacter.Damage(t.damage); // ダメージを与える
+                    break;
+                }
+            }
             StartCoroutine(MoveVisualRoutine(path));
         }
         else
@@ -363,7 +383,7 @@ public class GameManager : MonoBehaviour
         actionCommandUi?.Show(false);
 
         yield return StartCoroutine(movingCharacter.MoveRoutine(path));
-
+        CheckAcidDamage(movingCharacter);
         isAiProcessing = false;
 
         phase = Phase.PlayerCharacterCommandSelection;
@@ -445,6 +465,64 @@ public class GameManager : MonoBehaviour
         if (playerstatus != null && player != null)
         {
             playerstatus.SetTarget(player, "勇者");
+        }
+    }
+
+    // 酸を生成するメソッド
+    void SpawnAcid(Vector2Int pos)
+    {
+        if (acidPrefab == null)
+        {
+            Debug.LogError("acidPrefab が GameManager にアタッチされていません！");
+            return;
+        }
+
+        // プレハブを生成
+        Vector3 spawnPos = new Vector3(pos.x + 0.5f, pos.y + 0.5f, -0.1f);
+        GameObject acidObj = Instantiate(acidPrefab, spawnPos, Quaternion.identity);
+
+        // スクリプトのデータをセット
+        var trap = acidObj.GetComponent<AcidTrap>();
+        if (trap != null)
+        {
+            trap.gridPos = pos;
+        }
+    }
+
+    // ターン終了時に酸の寿命を減らすメソッド
+    void UpdateAllTraps()
+    {
+        var traps = Object.FindObjectsByType<AcidTrap>(FindObjectsSortMode.None);
+        foreach (var t in traps) t.Tick();
+    }
+    void CheckAcidDamage(Character c)
+    {
+        // シーン内のすべての酸を探す
+        var traps = Object.FindObjectsByType<AcidTrap>(FindObjectsSortMode.None);
+        foreach (var t in traps)
+        {
+            // 座標が一致したらダメージ
+            if (t.gridPos == c.position)
+            {
+                Debug.Log($"{c.name}が酸を踏んだ！");
+                c.Damage(t.damage);
+                break;
+            }
+        }
+    }
+
+    private void Awake()
+    {
+        // シングルトン設定：自分自身を Instance に登録する
+        if (Instance == null)
+        {
+            Instance = this;
+            // シーンをまたいでも消したくない場合は以下のコメントを外す
+            // DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject); // 重複していたら古い方を優先して自分を消す
         }
     }
 }

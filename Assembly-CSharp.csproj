@@ -84,6 +84,7 @@
     <Compile Include="Assets\PlayerEquipmentInventory.cs" />
     <Compile Include="Assets\PlayerStatus.cs" />
     <Compile Include="Assets\ExpManager.cs" />
+    <Compile Include="Assets\Scripts\AcidTrap.cs" />
     <Compile Include="Assets\RunStats.cs" />
     <Compile Include="Assets\Scripts\RangeHighlighter.cs" />
     <Compile Include="Assets\InventorySlotUI.cs" />
