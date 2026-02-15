@@ -170,6 +170,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   attackButton: {fileID: 1420109150}
   waitButton: {fileID: 1207890664}
+  clickSe: {fileID: 0}
+  clickSe2: {fileID: 0}
 --- !u!1 &47789722
 GameObject:
   m_ObjectHideFlags: 0
@@ -909,10 +911,12 @@ MonoBehaviour:
   baseAttack: 10
   baseDefense: 0
   baseCritical: 0
+  baseCriticalDamage: 0.5
   baseEvasion: 0
   currentHP: 0
   currentMP: 0
   attackBuff: 0
+  defenseBuff: 0
 --- !u!114 &809239623
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1153,6 +1157,9 @@ MonoBehaviour:
   phase: 0
   actionCommandUi: {fileID: 14290998}
   phasePanelUi: {fileID: 1856215819}
+  playerstatus: {fileID: 0}
+  enemystatus: {fileID: 0}
+  acidPrefab: {fileID: 0}
   mapData: {fileID: 1059591781}
   highlighter: {fileID: 823620548}
   grid: {fileID: 1478173060}
@@ -1383,6 +1390,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   currentFloor: 1
   mapCreator: {fileID: 1059591781}
+  bgmSource: {fileID: 0}
+  normalBgmList: []
+  bossBgm: {fileID: 0}
+  fadeDuration: 1
+  targetVolume: 0.4
 --- !u!4 &1279533357
 Transform:
   m_ObjectHideFlags: 0
@@ -1733,6 +1745,14 @@ PrefabInstance:
     - target: {fileID: 5832805067139664440, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_Color.r
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6065628288865558341, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -488
+      objectReference: {fileID: 0}
+    - target: {fileID: 6065628288865558341, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 251.5
       objectReference: {fileID: 0}
     - target: {fileID: 6201897334827115736, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_SizeDelta.x
@@ -2664,6 +2684,8 @@ MonoBehaviour:
   - {fileID: 809239614}
   - {fileID: 809239614}
   - {fileID: 809239614}
+  bossPrefabs: []
+  safeDistance: 4
   cameraFollow: {fileID: 519420034}
 --- !u!4 &1948511953
 Transform:

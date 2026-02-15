@@ -27,20 +27,20 @@ MonoBehaviour:
     attackPattern: {fileID: 0}
     fallbackAttackRange: 1
   - equipmentID: 2
-    equipmentName: "\u92ED\u3044\u5263"
+    equipmentName: "\u5263"
     description: "\u3088\u304F\u7814\u304C\u308C\u305F\u5263"
     type: 0
-    attack: 15
+    attack: 10
     defense: 0
     hp: 0
     mp: 0
-    criticalRate: 0.05
+    criticalRate: 0.01
     criticalDamage: 0
     evadeRate: 0
-    attackPattern: {fileID: 0}
+    attackPattern: {fileID: 11400000, guid: dd5bf77b58df37b4eb0a28c2e39ad94d, type: 2}
     fallbackAttackRange: 1
   - equipmentID: 3
-    equipmentName: "\u9244\u306E\u8DB3\u3042\u3066"
+    equipmentName: "\u8DB3\u3042\u3066"
     description: "\u9244\u3067\u3067\u304D\u305F\u8DB3\u3042\u3066"
     type: 3
     attack: 0
@@ -90,4 +90,108 @@ MonoBehaviour:
     criticalDamage: 0
     evadeRate: 0
     attackPattern: {fileID: 0}
+    fallbackAttackRange: 1
+  - equipmentID: 7
+    equipmentName: "\u69CD"
+    description: 
+    type: 0
+    attack: 5
+    defense: 0
+    hp: 0
+    mp: 0
+    criticalRate: 0
+    criticalDamage: 0
+    evadeRate: 0
+    attackPattern: {fileID: 11400000, guid: 9d4abaed6d1ee004da47b7c429de0a05, type: 2}
+    fallbackAttackRange: 1
+  - equipmentID: 8
+    equipmentName: "\u5F13"
+    description: 
+    type: 0
+    attack: 0
+    defense: 0
+    hp: 0
+    mp: 0
+    criticalRate: 0
+    criticalDamage: 0
+    evadeRate: 0
+    attackPattern: {fileID: 11400000, guid: 4c62b9754ec809a439db70dba2fa7148, type: 2}
+    fallbackAttackRange: 1
+  - equipmentID: 9
+    equipmentName: "\u76FE"
+    description: 
+    type: 0
+    attack: 0
+    defense: 20
+    hp: 0
+    mp: 0
+    criticalRate: 0
+    criticalDamage: 0
+    evadeRate: 0
+    attackPattern: {fileID: 0}
+    fallbackAttackRange: 1
+  - equipmentID: 10
+    equipmentName: "\u624B\u65A7"
+    description: 
+    type: 0
+    attack: 20
+    defense: 0
+    hp: 0
+    mp: 0
+    criticalRate: -0.05
+    criticalDamage: 0
+    evadeRate: 0
+    attackPattern: {fileID: 0}
+    fallbackAttackRange: 1
+  - equipmentID: 11
+    equipmentName: "\u30D7\u30EC\u30FC\u30C8\u30A2\u30FC\u30DE\u30FC"
+    description: 
+    type: 2
+    attack: 0
+    defense: 25
+    hp: 0
+    mp: 0
+    criticalRate: -0.05
+    criticalDamage: 0
+    evadeRate: 0
+    attackPattern: {fileID: 0}
+    fallbackAttackRange: 1
+  - equipmentID: 12
+    equipmentName: "\u30D5\u30EB\u30D7\u30EC\u30FC\u30C8\u30D8\u30EB\u30E0"
+    description: 
+    type: 1
+    attack: 0
+    defense: 15
+    hp: 0
+    mp: 0
+    criticalRate: -0.05
+    criticalDamage: 0
+    evadeRate: 0
+    attackPattern: {fileID: 0}
+    fallbackAttackRange: 1
+  - equipmentID: 12
+    equipmentName: "\u30D5\u30EB\u30D7\u30EC\u30FC\u30C8\u30EC\u30C3\u30B0"
+    description: 
+    type: 3
+    attack: 0
+    defense: 10
+    hp: 0
+    mp: 0
+    criticalRate: -0.05
+    criticalDamage: 0
+    evadeRate: 0
+    attackPattern: {fileID: 0}
+    fallbackAttackRange: 1
+  - equipmentID: 12
+    equipmentName: "\u6756"
+    description: 
+    type: 0
+    attack: 2
+    defense: 0
+    hp: 0
+    mp: 0
+    criticalRate: 0
+    criticalDamage: 0
+    evadeRate: 0
+    attackPattern: {fileID: 11400000, guid: 0217df52a00b13b428407b630c56fc39, type: 2}
     fallbackAttackRange: 1
