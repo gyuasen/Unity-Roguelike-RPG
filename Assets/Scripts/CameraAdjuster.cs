@@ -7,17 +7,10 @@ public class CameraAdjuster : MonoBehaviour
         Camera cam = Camera.main;
         if (cam == null) return;
 
+        // 自動計算をせず、常に5に設定する
+        cam.orthographicSize = 6f;
 
-        float screenRatio = (float)Screen.width / Screen.height;
-        float targetRatio = (float)width / height;
-
-        if (screenRatio >= targetRatio)
-        {
-            cam.orthographicSize = height / 2f + 1f;
-        }
-        else
-        {
-            cam.orthographicSize = (width / 2f + 1f) / screenRatio;
-        }
+        // もし将来的に調整したくなった時のために、
+        // インスペクターからこの数値をいじれるように変数にしてもOKです
     }
 }

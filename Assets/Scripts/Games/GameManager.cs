@@ -110,10 +110,15 @@ public class GameManager : MonoBehaviour
                     e.SetPosition(next);
                     yield return StartCoroutine(e.MoveRoutine(path));
 
+                    // ★修正：アシッドボーンなら「歩いた経路すべて」に毒を置く
                     if (e.name.Contains("アシッド") || e.name.Contains("Acid"))
                     {
-                        // this.SpawnAcid ではなく GameManager.Instance.SpawnAcid を使う
-                        GameManager.Instance.SpawnAcid(next);
+                        foreach (Vector3 point in path)
+                        {
+                            // pathはVector3(中心座標)なので、整数(グリッド)に戻す
+                            Vector2Int gridPos = new Vector2Int(Mathf.FloorToInt(point.x), Mathf.FloorToInt(point.y));
+                            SpawnAcid(gridPos);
+                        }
                     }
                 }
             }
@@ -386,8 +391,16 @@ public class GameManager : MonoBehaviour
         CheckAcidDamage(movingCharacter);
         isAiProcessing = false;
 
-        phase = Phase.PlayerCharacterCommandSelection;
-        actionCommandUi?.Show(true);
+        if (movingCharacter != null && !movingCharacter.IsDead)
+        {
+            phase = Phase.PlayerCharacterCommandSelection;
+            actionCommandUi?.Show(true);
+        }
+        else
+        {
+            FinishAction();
+        }
+
     }
 
     IEnumerator WaitMove()
@@ -471,22 +484,32 @@ public class GameManager : MonoBehaviour
     // 酸を生成するメソッド
     void SpawnAcid(Vector2Int pos)
     {
-        if (acidPrefab == null)
+        var existingTraps = Object.FindObjectsByType<AcidTrap>(FindObjectsSortMode.None);
+        foreach (var t in existingTraps)
         {
-            Debug.LogError("acidPrefab が GameManager にアタッチされていません！");
+            if (t.gridPos == pos) return;
+        }
+        // インスペクターの枠(acidPrefab)が空、または既に破壊されたオブジェクトを指している場合
+        // Resourcesから直接「プレハブ」をロードする。変数acidPrefabを書き換えないのがコツ
+        GameObject prefabToSpawn = acidPrefab;
+
+        if (prefabToSpawn == null)
+        {
+            prefabToSpawn = Resources.Load<GameObject>("AcidFloor");
+        }
+
+        if (prefabToSpawn == null)
+        {
+            Debug.LogError("【致命的】Resourcesに 'AcidFloor' がない、かつGameManagerのアタッチも空です");
             return;
         }
 
-        // プレハブを生成
+        // 生成
         Vector3 spawnPos = new Vector3(pos.x + 0.5f, pos.y + 0.5f, -0.1f);
-        GameObject acidObj = Instantiate(acidPrefab, spawnPos, Quaternion.identity);
+        GameObject obj = Instantiate(prefabToSpawn, spawnPos, Quaternion.identity);
 
-        // スクリプトのデータをセット
-        var trap = acidObj.GetComponent<AcidTrap>();
-        if (trap != null)
-        {
-            trap.gridPos = pos;
-        }
+        var trap = obj.GetComponent<AcidTrap>();
+        if (trap != null) trap.gridPos = pos;
     }
 
     // ターン終了時に酸の寿命を減らすメソッド
@@ -497,15 +520,23 @@ public class GameManager : MonoBehaviour
     }
     void CheckAcidDamage(Character c)
     {
+        if (c == null || c.IsDead) return;
+
+        // 現在のキャラクターの整数座標（グリッド）を取得
+        Vector2Int currentPos = c.position;
+
         // シーン内のすべての酸を探す
         var traps = Object.FindObjectsByType<AcidTrap>(FindObjectsSortMode.None);
+
         foreach (var t in traps)
         {
-            // 座標が一致したらダメージ
-            if (t.gridPos == c.position)
+            // 座標が完全に一致、かつまだ酸が生きていればダメージ
+            if (t.gridPos == currentPos)
             {
-                Debug.Log($"{c.name}が酸を踏んだ！");
+                Debug.Log($"<color=red>{c.name}が毒を踏んだ！ ダメージを与えます</color>");
                 c.Damage(t.damage);
+
+                // 1マスで受けるダメージは1回だけなので、ここで終了
                 break;
             }
         }
@@ -522,7 +553,8 @@ public class GameManager : MonoBehaviour
         }
         else
         {
-            Destroy(gameObject); // 重複していたら古い方を優先して自分を消す
+            Destroy(gameObject);
+            return;// 重複していたら古い方を優先して自分を消す
         }
     }
 }

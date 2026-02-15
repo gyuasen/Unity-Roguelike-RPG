@@ -88,6 +88,14 @@ public class Mapcreate : MonoBehaviour
         RenderMap(currentFloorTile);
         PlaceStairs();
 
+
+        // ここで呼び出す（これでリトライ後も5になる）
+        CameraAdjuster adjuster = FindFirstObjectByType<CameraAdjuster>();
+        if (adjuster != null)
+        {
+            adjuster.FitToMap(mapWidth, mapHeight);
+        }
+
         int enemyCount = (floor % 5 == 0) ? 1 : 3 + (floor / 2);
         characterSpawner.SpawnCharacter(floorPositions, enemyCount);
 

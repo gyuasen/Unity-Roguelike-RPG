@@ -1026,7 +1026,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fd65b0e980e27ab48b52977c2eb0a07d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mainSceneName: Main
+  mainSceneName: SampleScene
   titleSceneName: Title
 --- !u!4 &1600412497
 Transform:
