@@ -12,6 +12,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] Phase phase;
     [SerializeField] ActionCommandUi actionCommandUi;
     [SerializeField] PhasePanelUi phasePanelUi;
+
+    [Header("UI References")]
+    [SerializeField] private PlayerStatusUi playerstatus; 
+    [SerializeField] private PlayerStatusUi enemystatus; 
     public Mapcreate mapData;
     public RangeHighlighter highlighter;
     public Grid grid;
@@ -32,6 +36,7 @@ public class GameManager : MonoBehaviour
     IEnumerator InitialTurnStart()
     {
         isAiProcessing = true;
+        SetupPlayerUi();
         yield return StartCoroutine(phasePanelUi.PanelAnim("PLAYER TURN"));
         isAiProcessing = false;
     }
@@ -217,6 +222,12 @@ public class GameManager : MonoBehaviour
             var attackerStatus = movingCharacter.GetComponent<PlayerStatus>();
             var targetStatus = target.GetComponent<PlayerStatus>();
 
+            if (enemystatus != null && targetStatus != null)
+            {
+                // 1. UIÇÃÉ^Å[ÉQÉbÉgÇÅuçUåÇÇµÇΩìGÅvÇ…êÿÇËë÷Ç¶ÇÈ
+                enemystatus.SetTarget(targetStatus, target.name); 
+            }
+
             int atk = movingCharacter.AttackPower;
             float critRate = attackerStatus != null ? attackerStatus.CriticalRate : 0f;
             float critDmg = attackerStatus != null ? attackerStatus.CriticalDamage : 0f;
@@ -226,12 +237,14 @@ public class GameManager : MonoBehaviour
                 ? targetStatus.CalculateDamageTaken(atk, critRate, critDmg, out isCrit)
                 : atk;
 
+            if (enemystatus != null) enemystatus.SetDamageValue(finalDamage);
+
             target.Damage(finalDamage);
 
             if (RunStats.Instance != null)
                 RunStats.Instance.totalDamageDealt += finalDamage;
 
-            CM.RemoveDead();
+            //CM.RemoveDead();
             FinishAction();
         }
         else
@@ -419,5 +432,14 @@ public class GameManager : MonoBehaviour
             }
         }
         return nearest;
+    }
+
+    void SetupPlayerUi()
+    {
+        var player = PlayerRuntime.CurrentStatus;
+        if (playerstatus != null && player != null)
+        {
+            playerstatus.SetTarget(player, "óEé“");
+        }
     }
 }

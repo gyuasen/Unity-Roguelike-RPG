@@ -6,6 +6,7 @@ public class PlayerStatus : MonoBehaviour
 {
     public event Action OnStatusChanged;
     public event Action OnDied;
+    public event Action<int> OnDamaged;
 
     [Header("Reference")]
     [SerializeField] private PlayerEquipment equipment;          // 敵はnullでもOK
@@ -223,6 +224,8 @@ public class PlayerStatus : MonoBehaviour
 
         currentHP = Mathf.Max(0, currentHP - amount);
         OnStatusChanged?.Invoke();
+
+        OnDamaged?.Invoke(amount);
 
         if (currentHP <= 0)
             OnDied?.Invoke();
