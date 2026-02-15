@@ -252321,6 +252321,10 @@ MonoBehaviour:
     m_Unicode: 37
     m_GlyphIndex: 6
     m_Scale: 1
+  - m_ElementType: 1
+    m_Unicode: 45
+    m_GlyphIndex: 14
+    m_Scale: 1
   m_AtlasTextures:
   - {fileID: 7220262129731816086}
   m_AtlasTextureIndex: 0
