@@ -363,15 +363,6 @@ public class GameManager : MonoBehaviour
         {
             movingCharacter.SetPosition(pos);
             hasMoved = true;
-            var traps = Object.FindObjectsByType<AcidTrap>(FindObjectsSortMode.None);
-            foreach (var t in traps)
-            {
-                if (t.gridPos == pos)
-                {
-                    movingCharacter.Damage(t.damage); // ダメージを与える
-                    break;
-                }
-            }
             StartCoroutine(MoveVisualRoutine(path));
         }
         else
@@ -388,7 +379,6 @@ public class GameManager : MonoBehaviour
         actionCommandUi?.Show(false);
 
         yield return StartCoroutine(movingCharacter.MoveRoutine(path));
-        CheckAcidDamage(movingCharacter);
         isAiProcessing = false;
 
         if (movingCharacter != null && !movingCharacter.IsDead)
@@ -512,33 +502,34 @@ public class GameManager : MonoBehaviour
         if (trap != null) trap.gridPos = pos;
     }
 
-    // ターン終了時に酸の寿命を減らすメソッド
-    void UpdateAllTraps()
+    
+    public void CheckAcidDamage(Character c)
     {
-        var traps = Object.FindObjectsByType<AcidTrap>(FindObjectsSortMode.None);
-        foreach (var t in traps) t.Tick();
-    }
-    void CheckAcidDamage(Character c)
-    {
-        if (c == null || c.IsDead) return;
+        if (c == null || c.IsDead || c.isEnemy) return;
 
         // 現在のキャラクターの整数座標（グリッド）を取得
         Vector2Int currentPos = c.position;
 
-        // シーン内のすべての酸を探す
-        var traps = Object.FindObjectsByType<AcidTrap>(FindObjectsSortMode.None);
-
-        foreach (var t in traps)
+        foreach (var t in CharactersManager.Instance.activeTraps)
         {
-            // 座標が完全に一致、かつまだ酸が生きていればダメージ
-            if (t.gridPos == currentPos)
+            if (t != null && t.gridPos == currentPos)
             {
-                Debug.Log($"<color=red>{c.name}が毒を踏んだ！ ダメージを与えます</color>");
+                Debug.Log($"<color=red>{c.name}が毒を踏んだ！</color>");
                 c.Damage(t.damage);
-
-                // 1マスで受けるダメージは1回だけなので、ここで終了
                 break;
             }
+        }
+    }
+
+    // ターン終了時に酸の寿命を減らすメソッド
+    void UpdateAllTraps()
+    {
+        // ★修正：ここもリストから回す
+        // Tick()でDestroyされるため、逆順で回すと安全です
+        var trapList = CharactersManager.Instance.activeTraps;
+        for (int i = trapList.Count - 1; i >= 0; i--)
+        {
+            trapList[i].Tick();
         }
     }
 

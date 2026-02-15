@@ -50,7 +50,7 @@ public class Mapcreate : MonoBehaviour
     public void GenerateDungeon()
     {
         CharactersManager.Instance.ClearEnemiesOnly();
-
+        ClearAllTraps();
         int floor = DungeonManager.Instance.currentFloor;
 
         bool isBossFloor = (floor % 5 == 0);
@@ -101,6 +101,20 @@ public class Mapcreate : MonoBehaviour
 
         GameManager gm = FindFirstObjectByType<GameManager>();
         if (gm != null) gm.ResetPhaseForNextFloor();
+    }
+    private void ClearAllTraps()
+    {
+        // リスト管理(CharactersManager)を使っている場合は逆順で回して消す
+        var trapList = CharactersManager.Instance.activeTraps;
+        for (int i = trapList.Count - 1; i >= 0; i--)
+        {
+            if (trapList[i] != null)
+            {
+                Destroy(trapList[i].gameObject);
+            }
+        }
+        // リスト自体も空にする
+        trapList.Clear();
     }
 
     private Tile PickRandomDifferentTile()

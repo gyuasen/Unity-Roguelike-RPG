@@ -5,6 +5,9 @@ public class CharactersManager : MonoBehaviour
 {
     public static CharactersManager Instance { get; private set; }
     public List<Character> characters = new();
+    public List<AcidTrap> activeTraps = new();
+    public void RegisterTrap(AcidTrap trap) { if (!activeTraps.Contains(trap)) activeTraps.Add(trap); }
+    public void UnregisterTrap(AcidTrap trap) { activeTraps.Remove(trap); }
 
     private void Awake()
     {

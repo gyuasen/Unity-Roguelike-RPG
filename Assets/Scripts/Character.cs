@@ -130,6 +130,21 @@ public class Character : MonoBehaviour
         foreach (var point in path)
         {
             if (this == null || !gameObject.activeInHierarchy) yield break;
+            
+            transform.DOKill();
+            yield return transform
+                .DOMove(point, 0.1f)
+                .SetEase(Ease.Linear)
+                .SetLink(gameObject)
+                .WaitForCompletion();
+
+            positionInt = new Vector2Int(Mathf.FloorToInt(point.x), Mathf.FloorToInt(point.y));
+
+            // 3. ★追加：進んだ先で毒判定（GameManagerのメソッドを呼ぶ）
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.CheckAcidDamage(this);
+            }
 
             if (footstepSource != null && footstepSe != null)
             {
@@ -137,12 +152,7 @@ public class Character : MonoBehaviour
                 footstepSource.Play();
             }
 
-            transform.DOKill();
-            yield return transform
-                .DOMove(point, 0.1f)
-                .SetEase(Ease.Linear)
-                .SetLink(gameObject)
-                .WaitForCompletion();
+            if (IsDead) yield break;
         }
         footstepSource?.Stop();
     }
