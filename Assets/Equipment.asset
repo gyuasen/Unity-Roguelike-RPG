@@ -157,7 +157,7 @@ MonoBehaviour:
     attackPattern: {fileID: 0}
     fallbackAttackRange: 1
   - equipmentID: 12
-    equipmentName: "\u30D7\u30EC\u30FC\u30C8\u30D8\u30EB\u30E0"
+    equipmentName: "\u30D5\u30EB\u30D7\u30EC\u30FC\u30C8\u30D8\u30EB\u30E0"
     description: 
     type: 1
     attack: 0
@@ -170,7 +170,7 @@ MonoBehaviour:
     attackPattern: {fileID: 0}
     fallbackAttackRange: 1
   - equipmentID: 12
-    equipmentName: "\u30D7\u30EC\u30FC\u30C8\u30EC\u30C3\u30B0"
+    equipmentName: "\u30D5\u30EB\u30D7\u30EC\u30FC\u30C8\u30EC\u30C3\u30B0"
     description: 
     type: 3
     attack: 0

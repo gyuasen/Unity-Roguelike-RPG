@@ -139,17 +139,11 @@ public class PlayerStatus : MonoBehaviour
         level++;
         expToNextLevel = Mathf.RoundToInt(expToNextLevel * 1.2f);
 
-        int hpUp = UnityEngine.Random.Range(3, 8);
-        int atkUp = UnityEngine.Random.Range(1, 4);
-        int defUp = UnityEngine.Random.Range(0, 3);
-        float critUP = UnityEngine.Random.Range(0f, 1f);
+        baseHP += 5;
+        baseAttack += 1;
+        baseDefense += 1;
 
-        baseHP += hpUp;
-        baseAttack += atkUp;
-        baseDefense += defUp;
-        baseCritical += critUP * 0.01f; // ★クリティカル率を%で加算
-
-        Debug.Log($"[LEVEL UP] Lv{level}  HP+{hpUp} ATK+{atkUp} DEF+{defUp}  NextEXP={expToNextLevel}");
+        Debug.Log($"[LEVEL UP] Lv{level} NextEXP={expToNextLevel}");
     }
 
     /// <summary>
