@@ -13,6 +13,12 @@ public class ItemUseProcessor : MonoBehaviour
     {
         playerStatus = ps;
     }
+    private void OnEnable()
+    {
+        if (playerStatus == null)
+            playerStatus = PlayerRuntime.CurrentStatus;
+    }
+
 
 
     public bool UseItem(int itemID)
@@ -39,6 +45,9 @@ public class ItemUseProcessor : MonoBehaviour
 
     private bool ApplyEffect(ItemDataSO.ItemData data)
     {
+        if (playerStatus == null)
+            playerStatus = PlayerRuntime.CurrentStatus;
+
         if (playerStatus == null)
         {
             EmitEffectMessage("使用対象（プレイヤー）が見つかりません");
