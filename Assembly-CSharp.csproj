@@ -63,6 +63,7 @@
     <Compile Include="Assets\PlayerEquipment.cs" />
     <Compile Include="Assets\DropManager.cs" />
     <Compile Include="Assets\ItemDataSO.cs" />
+    <Compile Include="Assets\Scripts\EnemyHistoryManager.cs" />
     <Compile Include="Assets\EquipmentTest.cs" />
     <Compile Include="Assets\DropMessageUI.cs" />
     <Compile Include="Assets\StatusUI.cs" />
