@@ -28,10 +28,7 @@ public class CharactersManager : MonoBehaviour
     }
 
 
-    public void RemoveDead()
-    {
-        characters.RemoveAll(c => c == null || c.IsDead);
-    }
+   
 
     public Character GetCharacter(Vector2Int pos)
     {
@@ -50,5 +47,9 @@ public class CharactersManager : MonoBehaviour
                 characters.RemoveAt(i);
             }
         }
+    }
+    public void RemoveDead()
+    {
+        characters.RemoveAll(c => c == null || c.IsDead);
     }
 }

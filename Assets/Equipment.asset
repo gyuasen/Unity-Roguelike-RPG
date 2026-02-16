@@ -169,7 +169,7 @@ MonoBehaviour:
     evadeRate: 0
     attackPattern: {fileID: 0}
     fallbackAttackRange: 1
-  - equipmentID: 12
+  - equipmentID: 13
     equipmentName: "\u30D7\u30EC\u30FC\u30C8\u30EC\u30C3\u30B0"
     description: 
     type: 3
@@ -182,7 +182,7 @@ MonoBehaviour:
     evadeRate: 0
     attackPattern: {fileID: 0}
     fallbackAttackRange: 1
-  - equipmentID: 12
+  - equipmentID: 14
     equipmentName: "\u6756"
     description: 
     type: 0

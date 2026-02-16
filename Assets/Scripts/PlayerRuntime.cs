@@ -2,10 +2,12 @@ using UnityEngine;
 
 public class PlayerRuntime : MonoBehaviour
 {
+    public static PlayerRuntime Instance { get; private set; }
     public static PlayerStatus CurrentStatus { get; private set; }
 
     private void Awake()
     {
+        Instance = this;
         // ©•ª‚ªPlayerStatus‚Á‚Ä‚é‚È‚çƒvƒŒƒCƒ„[‚Æ‚µ‚Ä“o˜^
         var ps = GetComponent<PlayerStatus>();
         if (ps != null)

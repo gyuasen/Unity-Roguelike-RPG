@@ -110,15 +110,27 @@ public class GameManager : MonoBehaviour
 
                 if (floor == 1)
                 {
-                    // 1階層目：同じマップの自分以外の敵から
                     var others = enemies.FindAll(other => other != e && !other.isShadowBone);
                     if (others.Count > 0) copySource = others[Random.Range(0, others.Count)];
                 }
                 else
                 {
-                    // 2階層目以降：履歴から
-                    var history = EnemyHistoryManager.Instance.GetHistory();
-                    if (history.Count > 0) copySource = history[Random.Range(0, history.Count)];
+                    // ★ここを修正：Instanceの存在と履歴の中身を二重チェック
+                    if (EnemyHistoryManager.Instance != null)
+                    {
+                        var history = EnemyHistoryManager.Instance.GetHistory();
+                        if (history.Count > 0)
+                        {
+                            // 過去に出会った敵の「名前」をランダムに選ぶ
+                            string targetName = history[Random.Range(0, history.Count)];
+
+                            // その名前を持つプレハブや敵を探してコピー
+                            // もしキャラに「名前からデータを引く」機能があればそれを使うか、
+                            // 既存の敵リストから同じ名前のやつを探す
+                            var source = CM.characters.Find(c => c != null && c.name.StartsWith(targetName) && !c.isShadowBone);
+                            if (source != null) e.CopyFrom(source);
+                        }
+                    }
                 }
 
                 if (copySource != null) e.CopyFrom(copySource);
@@ -177,14 +189,26 @@ public class GameManager : MonoBehaviour
         }
 
         UpdateAllTraps();
+
+        // 3. プレイヤーのバフ更新（InstanceとStatusの両方を二重チェック）
+        if (PlayerRuntime.Instance != null)
+        {
+            var ps = PlayerRuntime.CurrentStatus;
+            if (ps != null)
+            {
+                ps.TickTurnBuffs();
+            }
+        }
+
+        // 4. フェーズ移行
         isAiProcessing = false;
         phase = Phase.PlayerCharacterSelection;
 
-        // 敵ターン終了 → 次のプレイヤーターン開始なので、ここでターン経過
-        var ps = PlayerRuntime.CurrentStatus;
-        if (ps != null) ps.TickTurnBuffs();
-
-        yield return StartCoroutine(phasePanelUi.PanelAnim("PLAYER TURN"));
+        // 5. 演出（ここも念のためnullチェック）
+        if (phasePanelUi != null)
+        {
+            yield return StartCoroutine(phasePanelUi.PanelAnim("PLAYER TURN"));
+        }
     }
 
     Vector2Int CalculateBestMovePos(Character enemy, Vector2Int target)
@@ -506,35 +530,37 @@ public class GameManager : MonoBehaviour
     // 酸を生成するメソッド
     void SpawnAcid(Vector2Int pos)
     {
-        var existingTraps = Object.FindObjectsByType<AcidTrap>(FindObjectsSortMode.None);
-        foreach (var t in existingTraps)
-        {
-            if (t.gridPos == pos) return;
-        }
-        // インスペクターの枠(acidPrefab)が空、または既に破壊されたオブジェクトを指している場合
-        // Resourcesから直接「プレハブ」をロードする。変数acidPrefabを書き換えないのがコツ
+        // 1. すでにそこに毒があるかチェック（重複防止）
+        if (CharactersManager.Instance.activeTraps.Exists(t => t != null && t.gridPos == pos)) return;
+
+        // 2. プレハブの決定（見失っていたらResourcesから再取得）
         GameObject prefabToSpawn = acidPrefab;
 
         if (prefabToSpawn == null)
         {
+            // Resources/AcidFloor という名前にプレハブを置いている場合
             prefabToSpawn = Resources.Load<GameObject>("AcidFloor");
         }
 
         if (prefabToSpawn == null)
         {
-            Debug.LogError("【致命的】Resourcesに 'AcidFloor' がない、かつGameManagerのアタッチも空です");
+            Debug.LogError("【致命的】アシッドプレハブがGameManagerにセットされておらず、Resources/AcidFloor も見つかりません！");
             return;
         }
 
-        // 生成
+        // 3. 生成
         Vector3 spawnPos = new Vector3(pos.x + 0.5f, pos.y + 0.5f, -0.1f);
         GameObject obj = Instantiate(prefabToSpawn, spawnPos, Quaternion.identity);
 
         var trap = obj.GetComponent<AcidTrap>();
-        if (trap != null) trap.gridPos = pos;
+        if (trap != null)
+        {
+            trap.gridPos = pos;
+            // 寿命などの初期設定があればここで行う
+        }
     }
 
-    
+
     public void CheckAcidDamage(Character c)
     {
         if (c == null || c.IsDead || c.isEnemy) return;
@@ -556,11 +582,27 @@ public class GameManager : MonoBehaviour
     // ターン終了時に酸の寿命を減らすメソッド
     void UpdateAllTraps()
     {
-        // ★修正：ここもリストから回す
-        // Tick()でDestroyされるため、逆順で回すと安全です
+        // 1. Instance自体が存在するかチェック
+        if (CharactersManager.Instance == null)
+        {
+            Debug.LogWarning("CharactersManager.Instance が見つかりません。UpdateAllTrapsをスキップします。");
+            return;
+        }
+
+        // 2. リストが存在するかチェック
         var trapList = CharactersManager.Instance.activeTraps;
+        if (trapList == null) return;
+
+        // 3. 逆順で回して、中身が消えていてもエラーにならないようにする
         for (int i = trapList.Count - 1; i >= 0; i--)
         {
+            // 罠が既に破壊されている場合はリストから除去
+            if (trapList[i] == null)
+            {
+                trapList.RemoveAt(i);
+                continue;
+            }
+
             trapList[i].Tick();
         }
     }

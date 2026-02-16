@@ -34,6 +34,9 @@ public class Character : MonoBehaviour
     [SerializeField] private AudioClip footstepSe;
     private AudioSource footstepSource;
 
+    [Header("Individual Slime Settings")]
+    [SerializeField] private int remainingDivisions = 3;
+
     [SerializeField] private PlayerEquipment playerEquipment;
     [SerializeField] private EquipmentDataSO equipmentDataSO;
 
@@ -222,44 +225,50 @@ public class Character : MonoBehaviour
 
     public void TryDivide()
     {
+        // 1. 基本チェック（スライムか、生存しているか、プレハブがあるか）
         if (!isSlime || IsDead || slimePrefab == null) return;
 
-        // 1. フィールド上のスライム系統をカウント（最大3体制限）
-        int count = 0;
-        string baseName = this.name.Replace(" 分裂体", "").Trim();
-        foreach (var c in CharactersManager.Instance.characters)
+        // 2. 個体ごとの回数制限チェック
+        if (remainingDivisions <= 0)
         {
-            if (c != null && !c.IsDead && c.name.Contains(baseName)) count++;
+            Debug.Log($"<color=gray>{name} はもう分裂する体力がありません。</color>");
+            return;
         }
 
-        if (count >= 4) return;
-
-        // 2. 上下左右の空きマスを探索
+        // 3. 上下左右の空きマスを探索
         Vector2Int[] dirs = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+        var map = Object.FindFirstObjectByType<Mapcreate>();
+
         foreach (var dir in dirs)
         {
             Vector2Int spawnPos = position + dir;
 
-            // 床がある(1) かつ キャラクターがいない
-            if (Object.FindFirstObjectByType<Mapcreate>().GetTileAt(new Vector3Int(spawnPos.x, spawnPos.y, 0)) == 1 &&
+            // 床がある 且つ キャラクターがいない
+            if (map.GetTileAt(new Vector3Int(spawnPos.x, spawnPos.y, 0)) == 1 &&
                 CharactersManager.Instance.GetCharacter(spawnPos) == null)
             {
-                // 3. 生成実行
+                // 分裂実行
+                remainingDivisions--; // ★自分の分裂可能回数を減らす
+
                 GameObject newObj = Instantiate(slimePrefab);
                 Character newSlime = newObj.GetComponent<Character>();
 
-                newSlime.isEnemy = true;
-                newSlime.name = baseName + " 分裂体";
+               
+                // 分裂した子供も3回分裂できるようにするか、あるいは0にするか
+                // newSlime.remainingDivisions = 3; 
+
+                newSlime.name = this.name.Replace(" 分裂体", "").Trim() + " 分裂体";
+                newSlime.remainingDivisions = 0;
                 newSlime.SetPositionInstant(spawnPos);
 
-                // 重要：リストに追加
+
                 CharactersManager.Instance.AddCharacter(newSlime);
 
-                // 4. 演出：ポコッと出る
+                // 演出
                 newObj.transform.localScale = Vector3.zero;
                 newObj.transform.DOScale(1.0f, 0.4f).SetEase(Ease.OutBack);
 
-                Debug.Log($"<color=green>{name} が {spawnPos} に分裂！</color>");
+                Debug.Log($"<color=green>{name} が分裂！ 残り可能回数: {remainingDivisions}</color>");
                 break;
             }
         }
