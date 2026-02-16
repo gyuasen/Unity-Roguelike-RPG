@@ -95,12 +95,43 @@ public class GameManager : MonoBehaviour
         yield return StartCoroutine(phasePanelUi.PanelAnim("ENEMY TURN"));
         yield return new WaitForSeconds(0.8f);
 
-        var enemies = CM.characters.FindAll(c => c != null && c.isEnemy && !c.IsDead);
+        var enemies = new List<Character>(CM.characters.FindAll(c => c != null && c.isEnemy && !c.IsDead));
+
         foreach (var e in enemies)
         {
+
+            if (e == null || e.IsDead) continue;
+
+            // ★追加：シャドウボーンの変身処理
+            if (e.isShadowBone)
+            {
+                int floor = DungeonManager.Instance.currentFloor;
+                Character copySource = null;
+
+                if (floor == 1)
+                {
+                    // 1階層目：同じマップの自分以外の敵から
+                    var others = enemies.FindAll(other => other != e && !other.isShadowBone);
+                    if (others.Count > 0) copySource = others[Random.Range(0, others.Count)];
+                }
+                else
+                {
+                    // 2階層目以降：履歴から
+                    var history = EnemyHistoryManager.Instance.GetHistory();
+                    if (history.Count > 0) copySource = history[Random.Range(0, history.Count)];
+                }
+
+                if (copySource != null) e.CopyFrom(copySource);
+            }
+
+            if (e.isSlime)
+            {
+                e.TryDivide();
+                yield return new WaitForSeconds(0.3f); // 演出待ち
+            }
+
             Character target = FindNearestPlayer(e);
             if (target == null) continue;
-
             if (!e.CanAttack(target.position))
             {
                 Vector2Int next = CalculateBestMovePos(e, target.position);
@@ -435,14 +466,15 @@ public class GameManager : MonoBehaviour
 
     public void ResetPhaseForNextFloor()
     {
-        phase = Phase.PlayerCharacterSelection;
-        isAiProcessing = false;
+        StopAllCoroutines(); // 実行中の敵AIなどを全停止
 
-        selectedCharacter = null;
-        movingCharacter = null;
+        isAiProcessing = false; // 「処理中」を解除
+        phase = Phase.PlayerCharacterSelection; // 「プレイヤー選択」に強制戻し
+        hasMoved = false; // 「移動済み」を解除
 
+        // UIリセット
         actionCommandUi?.Show(false);
-        highlighter.ClearRange();
+        highlighter?.ClearRange();
 
         if (phasePanelUi != null)
             StartCoroutine(phasePanelUi.PanelAnim("PLAYER TURN"));

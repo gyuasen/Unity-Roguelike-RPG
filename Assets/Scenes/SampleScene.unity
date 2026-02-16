@@ -577,6 +577,12 @@ MonoBehaviour:
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
   playerEquipment: {fileID: 0}
   equipmentDataSO: {fileID: 0}
+  isSlime: 0
+  slimePrefab: {fileID: 0}
+  maxDivisionCount: 3
+  isShadowBone: 0
+  originalSprite: {fileID: 0}
+  originalPattern: {fileID: 0}
 --- !u!1 &425555535
 GameObject:
   m_ObjectHideFlags: 0
@@ -769,6 +775,12 @@ MonoBehaviour:
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
   playerEquipment: {fileID: 0}
   equipmentDataSO: {fileID: 0}
+  isSlime: 0
+  slimePrefab: {fileID: 0}
+  maxDivisionCount: 3
+  isShadowBone: 1
+  originalSprite: {fileID: 199159359, guid: bf751b581de7c8440a9f2c32b6f28818, type: 3}
+  originalPattern: {fileID: 0}
 --- !u!114 &586658761
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -813,6 +825,101 @@ MonoBehaviour:
   currentExp: 0
   expToNextLevel: 100
   baseHP: 20
+  baseMP: 0
+  baseAttack: 10
+  baseDefense: 5
+  baseCritical: 0.05
+  baseCriticalDamage: 0.5
+  baseEvasion: 0.03
+  currentHP: 0
+  currentMP: 0
+  attackBuff: 0
+  defenseBuff: 0
+--- !u!1 &678842006 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6748457413881130429, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+  m_PrefabInstance: {fileID: 7647808187235973674}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &678842007 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2391347584666954896, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+  m_PrefabInstance: {fileID: 7647808187235973674}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &678842008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 678842006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65cdc7acf160af140a7bcef7866906c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  exp: 10
+--- !u!114 &678842009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 678842006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8217b9695e35d7a42a8ebf4b91849ee9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  dropTable: {fileID: 11400000, guid: f9b866fdb417d234f8168c8d8fb46159, type: 2}
+--- !u!114 &678842010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 678842006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d246a0241c4c1949bdd021e61f63ec1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  moveRange: 3
+  attackRange: 1
+  attackPattern: {fileID: 0}
+  isEnemy: 1
+  status: {fileID: 678842011}
+  positionInt: {x: 0, y: 0}
+  deathSe: {fileID: 0}
+  attackPatterns: []
+  movePattern: {fileID: 0}
+  hitSe: {fileID: 8300000, guid: 61d22004948f53d4fb841bc10eaa503d, type: 3}
+  footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
+  playerEquipment: {fileID: 0}
+  equipmentDataSO: {fileID: 0}
+  isSlime: 1
+  slimePrefab: {fileID: 678842006}
+  maxDivisionCount: 4
+  isShadowBone: 0
+  originalSprite: {fileID: 0}
+  originalPattern: {fileID: 0}
+--- !u!114 &678842011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 678842006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d89024c800d8231448a7085f5a6bd17e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  equipment: {fileID: 0}
+  equipmentDataSO: {fileID: 0}
+  level: 1
+  currentExp: 0
+  expToNextLevel: 100
+  baseHP: 1
   baseMP: 0
   baseAttack: 10
   baseDefense: 5
@@ -1240,6 +1347,12 @@ MonoBehaviour:
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
   playerEquipment: {fileID: 0}
   equipmentDataSO: {fileID: 0}
+  isSlime: 0
+  slimePrefab: {fileID: 0}
+  maxDivisionCount: 3
+  isShadowBone: 0
+  originalSprite: {fileID: 0}
+  originalPattern: {fileID: 0}
 --- !u!1 &823890660
 GameObject:
   m_ObjectHideFlags: 0
@@ -1633,6 +1746,12 @@ MonoBehaviour:
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
   playerEquipment: {fileID: 0}
   equipmentDataSO: {fileID: 0}
+  isSlime: 0
+  slimePrefab: {fileID: 0}
+  maxDivisionCount: 3
+  isShadowBone: 1
+  originalSprite: {fileID: 199159359, guid: bf751b581de7c8440a9f2c32b6f28818, type: 3}
+  originalPattern: {fileID: 0}
 --- !u!114 &1034469076
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3566,6 +3685,12 @@ MonoBehaviour:
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
   playerEquipment: {fileID: 0}
   equipmentDataSO: {fileID: 0}
+  isSlime: 0
+  slimePrefab: {fileID: 0}
+  maxDivisionCount: 3
+  isShadowBone: 0
+  originalSprite: {fileID: 0}
+  originalPattern: {fileID: 0}
 --- !u!114 &1472512369
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3982,6 +4107,12 @@ MonoBehaviour:
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
   playerEquipment: {fileID: 0}
   equipmentDataSO: {fileID: 0}
+  isSlime: 0
+  slimePrefab: {fileID: 0}
+  maxDivisionCount: 3
+  isShadowBone: 0
+  originalSprite: {fileID: 0}
+  originalPattern: {fileID: 0}
 --- !u!1 &1720985227
 GameObject:
   m_ObjectHideFlags: 0
@@ -4185,6 +4316,7 @@ MonoBehaviour:
   - {fileID: 1472512365}
   - {fileID: 586658757}
   - {fileID: 1034469072}
+  - {fileID: 678842006}
   bossPrefabs:
   - {fileID: 823787293}
   - {fileID: 1656530926}
@@ -4238,6 +4370,7 @@ Transform:
   m_Children:
   - {fileID: 1463965252}
   - {fileID: 809239615}
+  - {fileID: 678842007}
   - {fileID: 586658758}
   - {fileID: 1034469073}
   - {fileID: 1472512366}
@@ -4632,6 +4765,12 @@ MonoBehaviour:
   footstepSe: {fileID: 8300000, guid: 0f6102b2e26c00d4eb3fc7fed8acf46f, type: 3}
   playerEquipment: {fileID: 0}
   equipmentDataSO: {fileID: 0}
+  isSlime: 0
+  slimePrefab: {fileID: 0}
+  maxDivisionCount: 3
+  isShadowBone: 0
+  originalSprite: {fileID: 0}
+  originalPattern: {fileID: 0}
 --- !u!224 &2014976634 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 566943168985736309, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
@@ -5236,6 +5375,79 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 5945002127802013388, guid: faaec1ad9dbed2849b5504c1eb98ffda, type: 3}
   m_PrefabInstance: {fileID: 5754130445756839431}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &7647808187235973674
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1974188678}
+    m_Modifications:
+    - target: {fileID: 2391347584666954896, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -233.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 2391347584666954896, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 456.32
+      objectReference: {fileID: 0}
+    - target: {fileID: 2391347584666954896, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -2.9260607
+      objectReference: {fileID: 0}
+    - target: {fileID: 2391347584666954896, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2391347584666954896, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2391347584666954896, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2391347584666954896, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2391347584666954896, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2391347584666954896, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2391347584666954896, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3566214614240165723, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+      propertyPath: m_SortingOrder
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 6748457413881130429, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+      propertyPath: m_Name
+      value: "\u30B9\u30E9\u30A4\u30E0"
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6748457413881130429, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 678842011}
+    - targetCorrespondingSourceObject: {fileID: 6748457413881130429, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 678842010}
+    - targetCorrespondingSourceObject: {fileID: 6748457413881130429, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 678842009}
+    - targetCorrespondingSourceObject: {fileID: 6748457413881130429, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 678842008}
+  m_SourcePrefab: {fileID: 100100000, guid: 1b78a65ad4d06bd4bbf8ccca5854c8f6, type: 3}
 --- !u!1001 &8129398877660186224
 PrefabInstance:
   m_ObjectHideFlags: 0

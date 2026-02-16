@@ -99,8 +99,11 @@ public class Mapcreate : MonoBehaviour
         int enemyCount = (floor % 5 == 0) ? 1 : 3 + (floor / 2);
         characterSpawner.SpawnCharacter(floorPositions, enemyCount);
 
-        GameManager gm = FindFirstObjectByType<GameManager>();
-        if (gm != null) gm.ResetPhaseForNextFloor();
+        GameManager gm = Object.FindFirstObjectByType<GameManager>();
+        if (gm != null)
+        {
+            gm.ResetPhaseForNextFloor();
+        }
     }
     private void ClearAllTraps()
     {
@@ -132,6 +135,8 @@ public class Mapcreate : MonoBehaviour
 
     void GenerateNormalRooms()
     {
+        floorPositions.Clear();
+        rooms.Clear();
         numRooms = 5 + (DungeonManager.Instance.currentFloor / 2);
 
         for (int i = 0; i < numRooms; i++)
@@ -158,6 +163,7 @@ public class Mapcreate : MonoBehaviour
 
         for (int i = 0; i < rooms.Count - 1; i++)
             CreateCorridor(rooms[i].center, rooms[i + 1].center);
+        floorPositions = new List<Vector3Int>(new System.Collections.Generic.HashSet<Vector3Int>(floorPositions));
     }
 
     void GenerateBossRoom()

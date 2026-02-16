@@ -35,8 +35,17 @@ public class Character : MonoBehaviour
     private AudioSource footstepSource;
 
     [SerializeField] private PlayerEquipment playerEquipment;
-    [SerializeField] private EquipmentDataSO equipmentDataSO;    
+    [SerializeField] private EquipmentDataSO equipmentDataSO;
 
+    [Header("Slime Settings")]
+    public bool isSlime;
+    public GameObject slimePrefab; // 自分自身のプレハブ
+    public int maxDivisionCount = 3; // 最大何体まで増えるか
+
+    [Header("Shadow Bone Settings")]
+    public bool isShadowBone;
+    public Sprite originalSprite; // 本来の姿
+    public AttackPattern originalPattern; // 本来の攻撃範囲
 
     public Vector2Int position => positionInt;
 
@@ -60,6 +69,8 @@ public class Character : MonoBehaviour
         footstepSource.loop = false;
         footstepSource.clip = footstepSe;
         footstepSource.volume = 0.8f;
+
+
     }
 
     public AttackPattern CurrentPattern
@@ -103,7 +114,7 @@ public class Character : MonoBehaviour
     public bool CanAttack(Vector2Int targetPos)
     {
         var p = CurrentPattern;
-        var map = Object.FindFirstObjectByType<Mapcreate>(); 
+        var map = Object.FindFirstObjectByType<Mapcreate>();
 
         if (p != null && p.offsets.Count > 0)
             return p.HasLineOfSight(positionInt, targetPos, map);
@@ -130,7 +141,7 @@ public class Character : MonoBehaviour
         foreach (var point in path)
         {
             if (this == null || !gameObject.activeInHierarchy) yield break;
-            
+
             transform.DOKill();
             yield return transform
                 .DOMove(point, 0.1f)
@@ -163,21 +174,6 @@ public class Character : MonoBehaviour
         if (sr != null) sr.color = isSelected ? Color.yellow : Color.white;
     }
 
-    public void Damage(int value)
-    {
-        if (value <= 0) return;
-
-        if (hitSe != null && Camera.main != null)
-            AudioSource.PlayClipAtPoint(hitSe, Camera.main.transform.position, 1.0f);
-
-        PlayHitFx();
-
-        if (status != null)
-        {
-            status.TakeDamage(value);
-            if (status.IsDead) Die();
-        }
-    }
 
     private void PlayHitFx()
     {
@@ -222,5 +218,118 @@ public class Character : MonoBehaviour
         transform.DOKill();
         var sr = GetComponent<SpriteRenderer>();
         if (sr != null) sr.DOKill();
+    }
+
+    public void TryDivide()
+    {
+        if (!isSlime || IsDead || slimePrefab == null) return;
+
+        // 1. フィールド上のスライム系統をカウント（最大3体制限）
+        int count = 0;
+        string baseName = this.name.Replace(" 分裂体", "").Trim();
+        foreach (var c in CharactersManager.Instance.characters)
+        {
+            if (c != null && !c.IsDead && c.name.Contains(baseName)) count++;
+        }
+
+        if (count >= 4) return;
+
+        // 2. 上下左右の空きマスを探索
+        Vector2Int[] dirs = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+        foreach (var dir in dirs)
+        {
+            Vector2Int spawnPos = position + dir;
+
+            // 床がある(1) かつ キャラクターがいない
+            if (Object.FindFirstObjectByType<Mapcreate>().GetTileAt(new Vector3Int(spawnPos.x, spawnPos.y, 0)) == 1 &&
+                CharactersManager.Instance.GetCharacter(spawnPos) == null)
+            {
+                // 3. 生成実行
+                GameObject newObj = Instantiate(slimePrefab);
+                Character newSlime = newObj.GetComponent<Character>();
+
+                newSlime.isEnemy = true;
+                newSlime.name = baseName + " 分裂体";
+                newSlime.SetPositionInstant(spawnPos);
+
+                // 重要：リストに追加
+                CharactersManager.Instance.AddCharacter(newSlime);
+
+                // 4. 演出：ポコッと出る
+                newObj.transform.localScale = Vector3.zero;
+                newObj.transform.DOScale(1.0f, 0.4f).SetEase(Ease.OutBack);
+
+                Debug.Log($"<color=green>{name} が {spawnPos} に分裂！</color>");
+                break;
+            }
+        }
+    }
+
+    // 他の敵から見た目や範囲をコピーする
+    public void CopyFrom(Character target)
+    {
+        if (target == null) return;
+        var mySr = GetComponent<SpriteRenderer>();
+        var targetSr = target.GetComponent<SpriteRenderer>();
+
+        if (mySr && targetSr)
+        {
+            mySr.sprite = targetSr.sprite;
+            mySr.color = targetSr.color;
+        }
+
+        this.attackPattern = target.attackPattern;
+        this.attackRange = target.attackRange;
+        this.moveRange = target.moveRange;
+        this.movePattern = target.movePattern;
+    }
+
+    // ダメージを受けた時に元の姿に戻る
+    // ダメージを受けたら正体を現す
+    public void RevealTrueForm()
+    {
+        if (!isShadowBone) return;
+
+        // SpriteRendererがない、または本来の姿の指定がない場合はスキップ
+        var mySr = GetComponent<SpriteRenderer>();
+        if (mySr != null && originalSprite != null)
+        {
+            mySr.sprite = originalSprite;
+            mySr.color = Color.white; // 化けていた時の色（半透明など）を戻す
+        }
+
+        // パターンを戻す（originalPatternがnullなら既存のattackPatternを使う）
+        if (originalPattern != null)
+        {
+            this.attackPattern = originalPattern;
+        }
+
+        // 演出を入れると「動いている感」が出てフリーズに見えにくくなります
+        transform.DOPunchScale(Vector3.one * 0.2f, 0.2f);
+    }
+
+    public void Damage(int value)
+    {
+        if (value <= 0 || IsDead) return; // 既に死んでいるなら無視
+
+        // ヒットSEやエフェクト（既存）
+        if (hitSe != null && Camera.main != null)
+            AudioSource.PlayClipAtPoint(hitSe, Camera.main.transform.position, 1.0f);
+        PlayHitFx();
+
+        if (status != null)
+        {
+            status.TakeDamage(value);
+
+            if (status.IsDead)
+            {
+                Die(); // 死ぬならここで終了
+            }
+            else if (isShadowBone)
+            {
+                // 生き残った時だけ正体を現す
+                RevealTrueForm();
+            }
+        }
     }
 }

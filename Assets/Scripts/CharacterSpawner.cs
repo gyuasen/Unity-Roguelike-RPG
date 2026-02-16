@@ -19,68 +19,66 @@ public class CharacterSpawner : MonoBehaviour
     {
         if (availablePositions == null || availablePositions.Count == 0) return;
 
-        //敵だけ消す
+        // 1. 敵を確実に一掃
         CharactersManager.Instance.ClearEnemiesOnly();
 
+        // 2. 利用可能な座標リストをコピー（availablePositionsを直接壊さないため）
         List<Vector3Int> points = new List<Vector3Int>(availablePositions);
 
         int floor = DungeonManager.Instance.currentFloor;
-
-        //ボス階判定（5の倍数の階）
         bool isBossFloor = (floor % 5 == 0);
-
-        //ボス階ならボスリスト、それ以外は通常敵リストを使用するように選択
         List<GameObject> targetEnemyList = isBossFloor ? bossPrefabs : enemyPrefabs;
-
-        //ボス階なら1体、それ以外なら指定された数にする
         int spawnCount = isBossFloor ? 1 : enemyCount;
 
-        //既にプレイヤーがいるなら再生成しない　プレイヤーの保持のため
+        // 3. プレイヤーの配置と座標確定
         Character existingPlayer = FindAlivePlayer();
         Vector2Int playerGridPos;
 
         if (existingPlayer != null)
         {
-            //開始位置へ移動だけする
+            // 既存プレイヤーをランダムな地点へ移動
             Vector3Int p = points[Random.Range(0, points.Count)];
             existingPlayer.SetPositionInstant(new Vector2Int(p.x, p.y));
-            playerGridPos = new Vector2Int(p.x, p.y); // 現在の位置を記録
+            playerGridPos = new Vector2Int(p.x, p.y);
 
-            // カメラもプレイヤーの位置へ
+            // ★重要：プレイヤーの座標を候補から消す（敵と重ならないように）
+            points.Remove(p);
+
             if (cameraFollow != null)
                 cameraFollow.SetTarget(existingPlayer.transform, snapNow: true);
 
-            // ItemUseProcessorの参照もプレイヤーに合わせるようにする
-            var iup = FindFirstObjectByType<ItemUseProcessor>();
+            var iup = Object.FindFirstObjectByType<ItemUseProcessor>();
             var ps = existingPlayer.GetComponent<PlayerStatus>();
-            if (iup != null && ps != null)
-                iup.SetPlayer(ps);
+            if (iup != null && ps != null) iup.SetPlayer(ps);
         }
         else
         {
-            // プレイヤーがいない時だけスポーン
+            // 新規プレイヤーの生成
             GameObject firstPlayer = SpawnFromList(playerPrefabs, points, 1, false);
-
-            if (firstPlayer != null && cameraFollow != null)
-                cameraFollow.SetTarget(firstPlayer.transform, snapNow: true);
-
-            // 新しく生成されたプレイヤーの位置を取得する
             Character c = firstPlayer.GetComponent<Character>();
             playerGridPos = c.position;
+            // ※SpawnFromList内部で points.RemoveAt(idx) されている前提
+
+            if (cameraFollow != null)
+                cameraFollow.SetTarget(firstPlayer.transform, snapNow: true);
         }
 
-         // 敵の配置前の「安全圏」の確保 
-        Vector2Int finalPlayerPos = playerGridPos; 
-
+        // 4. 【ここが安全圏の確保】
+        // プレイヤーの周囲一定マス（safeDistance）以内の座標を敵の候補から削除する
         points.RemoveAll(p => {
-            int dist = Mathf.Abs(p.x - finalPlayerPos.x) + Mathf.Abs(p.y - finalPlayerPos.y);
+            int dist = Mathf.Abs(p.x - playerGridPos.x) + Mathf.Abs(p.y - playerGridPos.y);
             return dist <= safeDistance;
         });
 
-        //もしも安全圏を除去しすぎて候補がなくなってしまった場合全リストから選ぶ
-        if (points.Count == 0) points = new List<Vector3Int>(availablePositions);
+        // 5. 万が一、安全圏を除去しすぎて候補がゼロになったら、全リストから再抽選（フリーズ防止）
+        if (points.Count == 0)
+        {
+            points = new List<Vector3Int>(availablePositions);
+            // それでもプレイヤーの位置だけは避ける
+            points.Remove(new Vector3Int(playerGridPos.x, playerGridPos.y, 0));
+        }
 
-        //敵の配置
+        // 6. 敵の配置実行
         SpawnFromList(targetEnemyList, points, spawnCount, true);
     }
 
@@ -133,6 +131,12 @@ public class CharacterSpawner : MonoBehaviour
             if (c != null)
             {
                 c.isEnemy = isEnemy;
+
+                if (isEnemy && EnemyHistoryManager.Instance != null)
+                {
+                    EnemyHistoryManager.Instance.RegisterEncounter(c);
+                }
+
                 c.SetPositionInstant(new Vector2Int(p.x, p.y));
                 // プレイヤーならセットアップ（既存ロジック）
                 if (!isEnemy) { /* IUPへのセットなど */ }
@@ -164,4 +168,5 @@ public class CharacterSpawner : MonoBehaviour
 
         return first;
     }
+
 }
