@@ -828,11 +828,11 @@ MonoBehaviour:
   expToNextLevel: 100
   baseHP: 20
   baseMP: 0
-  baseAttack: 10
+  baseAttack: 15
   baseDefense: 5
   baseCritical: 0.05
   baseCriticalDamage: 0.5
-  baseEvasion: 0.03
+  baseEvasion: 0
   currentHP: 0
   currentMP: 0
   attackBuff: 0
@@ -1094,7 +1094,7 @@ MonoBehaviour:
   expToNextLevel: 31837402
   baseHP: 20
   baseMP: 0
-  baseAttack: 100
+  baseAttack: 25
   baseDefense: 0
   baseCritical: 0
   baseCriticalDamage: 0.5
@@ -1217,8 +1217,8 @@ MonoBehaviour:
   expToNextLevel: 100
   baseHP: 150
   baseMP: 0
-  baseAttack: 20
-  baseDefense: 10
+  baseAttack: 15
+  baseDefense: 20
   baseCritical: 0
   baseCriticalDamage: 0.5
   baseEvasion: 0
@@ -1451,10 +1451,10 @@ MonoBehaviour:
   baseHP: 1
   baseMP: 0
   baseAttack: 10
-  baseDefense: 5
-  baseCritical: 0.05
-  baseCriticalDamage: 0.5
-  baseEvasion: 0.03
+  baseDefense: 0
+  baseCritical: 0
+  baseCriticalDamage: 0
+  baseEvasion: 0
   currentHP: 0
   currentMP: 0
   attackBuff: 0
@@ -2900,7 +2900,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3281633635823450734, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3294427622614563277, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_fontSize
@@ -3106,6 +3106,42 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -365.4
       objectReference: {fileID: 0}
+    - target: {fileID: 5813105627322999230, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_Colors.m_DisabledColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5813105627322999230, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_Colors.m_DisabledColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5813105627322999230, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_Colors.m_DisabledColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5813105627322999230, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_Colors.m_SelectedColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5813105627322999230, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_Colors.m_SelectedColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5813105627322999230, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_Colors.m_SelectedColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5813105627322999230, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_Colors.m_HighlightedColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5813105627322999230, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_Colors.m_HighlightedColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5813105627322999230, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_Colors.m_HighlightedColor.r
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6065628288865558341, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -3191,12 +3227,20 @@ PrefabInstance:
       value: -109.73
       objectReference: {fileID: 0}
     - target: {fileID: 6201897334827115736, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6201897334827115736, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6201897334827115736, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_SizeDelta.x
-      value: -1852
+      value: 238
       objectReference: {fileID: 0}
     - target: {fileID: 6201897334827115736, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_SizeDelta.y
-      value: -874.2299
+      value: 124.97998
       objectReference: {fileID: 0}
     - target: {fileID: 6201897334827115736, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_LocalScale.x
@@ -3212,11 +3256,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6201897334827115736, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -634
+      value: 411
       objectReference: {fileID: 0}
     - target: {fileID: 6201897334827115736, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 384
+      value: -105.78
       objectReference: {fileID: 0}
     - target: {fileID: 6280855213942692394, guid: ff9e922258ba3a2419969c43ae9e57ed, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -4720,7 +4764,7 @@ MonoBehaviour:
   level: 1
   currentExp: 0
   expToNextLevel: 100
-  baseHP: 1
+  baseHP: 20
   baseMP: 0
   baseAttack: 100
   baseDefense: 0
@@ -5568,7 +5612,7 @@ PrefabInstance:
       objectReference: {fileID: 8300000, guid: 48756615c3fd0d74882dd136e32ec658, type: 3}
     - target: {fileID: 617249029735618905, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
       propertyPath: moveRange
-      value: 100
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 617249029735618905, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
       propertyPath: footstepSe
@@ -5632,7 +5676,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5257959876856761521, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
       propertyPath: baseHP
-      value: 1000
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 5257959876856761521, guid: 32bb6aeae4948c04babd8d3c1d9905a1, type: 3}
       propertyPath: baseAttack
