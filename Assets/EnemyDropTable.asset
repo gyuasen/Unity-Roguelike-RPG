@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2ca359fab575fc4ba3d9516997d8c45, type: 3}
   m_Name: EnemyDropTable
   m_EditorClassIdentifier: 
-  dropChance: 1
-  itemChance: 1
+  dropChance: 0.85
+  itemChance: 0.7
   useCustomItemPool: 0
   itemIDs: []
   useCustomEquipmentPool: 0
