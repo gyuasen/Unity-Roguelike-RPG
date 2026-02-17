@@ -384,14 +384,17 @@ public class GameManager : MonoBehaviour
     {
         if (selectedCharacter == null)
         {
+            Debug.LogWarning("[移動デバッグ] 選択されているキャラクターがいません。");
             CancelSelection();
             return;
         }
 
         Vector2Int pos = GetMouseGridPos();
 
+        // 1. 自分と同じ位置をクリックした場合
         if (pos == selectedCharacter.position)
         {
+            Debug.Log("[移動デバッグ] 現在位置をクリック：その場で待機します。");
             hasMoved = true;
             highlighter.ClearRange();
             currentMovableRange.Clear();
@@ -399,29 +402,47 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        if (!currentMovableRange.Contains(pos) || mapData.GetTileAt(new Vector3Int(pos.x, pos.y, 0)) != 1)
+        // 2. 青い範囲(currentMovableRange)に入っているかチェック
+        if (!currentMovableRange.Contains(pos))
         {
+            Debug.Log($"[移動デバッグ] 判定失敗：クリック位置 {pos} は移動可能範囲外です。");
             CancelSelection();
             return;
         }
 
-        Character occupant = CM.GetCharacter(pos);
-        if (occupant != null)
+        // 3. 地形(床=1)のチェック
+        if (mapData.GetTileAt(new Vector3Int(pos.x, pos.y, 0)) != 1)
         {
-            Debug.Log($"{occupant.name} がいるので移動できません");
+            Debug.LogWarning($"[移動デバッグ] 判定失敗：タイルデータが床(1)ではありません (データ:{mapData.GetTileAt(new Vector3Int(pos.x, pos.y, 0))})");
+            CancelSelection();
             return;
         }
 
+        // 4. 経路計算の実行とログ出力
         List<Vector3> path = highlighter.GetPath(selectedCharacter.position, pos);
 
         if (path != null && path.Count > 0)
         {
-            movingCharacter.SetPosition(pos);
-            hasMoved = true;
-            StartCoroutine(MoveVisualRoutine(path));
+            int moveDist = path.Count;
+            int maxDist = selectedCharacter.moveRange;
+
+            Debug.Log($"<color=cyan>[移動デバッグ] 経路成功！ 目的地:{pos} / 必要歩数:{moveDist}歩 / キャラ移動力:{maxDist}</color>");
+
+            if (moveDist <= maxDist)
+            {
+                movingCharacter.SetPosition(pos);
+                hasMoved = true;
+                StartCoroutine(MoveVisualRoutine(path));
+            }
+            else
+            {
+                Debug.LogError($"<color=red>[移動デバッグ] 矛盾発生！ 青マスなのに歩数が移動力を超えています({moveDist} > {maxDist})。RangeHighlighterのGetPathを修正してください。</color>");
+                CancelSelection();
+            }
         }
         else
         {
+            Debug.LogError($"[移動デバッグ] 経路失敗：目的地 {pos} までの道が見つかりませんでした。途中の道が塞がれている可能性があります。");
             CancelSelection();
         }
     }
@@ -561,19 +582,17 @@ public class GameManager : MonoBehaviour
     }
 
 
-    public void CheckAcidDamage(Character c)
+    public void CheckAcidDamage(Character c) // 引数は Character c だけ
     {
         if (c == null || c.IsDead || c.isEnemy) return;
 
-        // 現在のキャラクターの整数座標（グリッド）を取得
         Vector2Int currentPos = c.position;
-
         foreach (var t in CharactersManager.Instance.activeTraps)
         {
             if (t != null && t.gridPos == currentPos)
             {
-                Debug.Log($"<color=red>{c.name}が毒を踏んだ！</color>");
-                c.Damage(t.damage);
+                // silent: true を渡してダメージだけ与える
+                c.Damage(t.damage, silent: true);
                 break;
             }
         }

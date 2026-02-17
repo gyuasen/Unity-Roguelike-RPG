@@ -6,7 +6,7 @@ using UnityEngine;
 public class Character : MonoBehaviour
 {
     [Header("Stats")]
-    public int moveRange = 3;
+    public int moveRange = 5;
 
     [Tooltip("カスタムパターンがない場合に使用するひし形射程")]
     public int attackRange = 1;
@@ -50,6 +50,8 @@ public class Character : MonoBehaviour
     public Sprite originalSprite; // 本来の姿
     public AttackPattern originalPattern; // 本来の攻撃範囲
 
+    private bool _pendingDamageVisual = false;
+    private int _accumulatedDamage = 0;
     public Vector2Int position => positionInt;
 
     public PlayerStatus Status => status;
@@ -141,6 +143,8 @@ public class Character : MonoBehaviour
 
     public IEnumerator MoveRoutine(List<Vector3> path)
     {
+        _pendingDamageVisual = false;
+        _accumulatedDamage = 0;
         foreach (var point in path)
         {
             if (this == null || !gameObject.activeInHierarchy) yield break;
@@ -227,7 +231,7 @@ public class Character : MonoBehaviour
     {
         // 1. 基本チェック（スライムか、生存しているか、プレハブがあるか）
         if (!isSlime || IsDead || slimePrefab == null) return;
-
+        if (this.name.Contains("分裂体")) return;
         // 2. 個体ごとの回数制限チェック
         if (remainingDivisions <= 0)
         {
@@ -317,28 +321,25 @@ public class Character : MonoBehaviour
         transform.DOPunchScale(Vector3.one * 0.2f, 0.2f);
     }
 
-    public void Damage(int value)
+    public void Damage(int value, bool silent = false)
     {
-        if (value <= 0 || IsDead) return; // 既に死んでいるなら無視
-
-        // ヒットSEやエフェクト（既存）
-        if (hitSe != null && Camera.main != null)
-            AudioSource.PlayClipAtPoint(hitSe, Camera.main.transform.position, 1.0f);
-        PlayHitFx();
+        if (value <= 0 || IsDead) return;
 
         if (status != null)
         {
             status.TakeDamage(value);
 
-            if (status.IsDead)
+            // silent が false の時（通常攻撃など）だけ演出を実行
+            if (!silent)
             {
-                Die(); // 死ぬならここで終了
+                if (hitSe != null && Camera.main != null)
+                    AudioSource.PlayClipAtPoint(hitSe, Camera.main.transform.position, 1.0f);
+
+                PlayHitFx();
             }
-            else if (isShadowBone)
-            {
-                // 生き残った時だけ正体を現す
-                RevealTrueForm();
-            }
+
+            if (status.IsDead) Die();
+            else if (isShadowBone) RevealTrueForm();
         }
     }
 }

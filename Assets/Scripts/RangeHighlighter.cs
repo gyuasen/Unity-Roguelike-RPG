@@ -65,7 +65,8 @@ public class RangeHighlighter : MonoBehaviour
     {
         HashSet<Vector2Int> visited = new HashSet<Vector2Int>();
         Queue<(Vector2Int pos, int dist)> q = new Queue<(Vector2Int, int)>();
-        q.Enqueue((start, 0)); visited.Add(start);
+        q.Enqueue((start, 0)); 
+        visited.Add(start);
 
         // ★重要：キャラクターを取得して移動パターン（隣接ルール）を決める
         Character c = CharactersManager.Instance.GetCharacter(start);
@@ -86,9 +87,18 @@ public class RangeHighlighter : MonoBehaviour
             foreach (var dir in moveDirs)
             {
                 Vector2Int next = curr + dir;
-                if (mapData.GetTileAt(new Vector3Int(next.x, next.y, 0)) == 1 && !visited.Contains(next))
+                if (visited.Contains(next)) continue;
+
+                // 床があるかチェック
+                if (mapData.GetTileAt(new Vector3Int(next.x, next.y, 0)) == 1)
                 {
-                    visited.Add(next); q.Enqueue((next, d + 1));
+                    // ★修正ポイント：
+                    // 移動範囲を表示する際、途中に「自分以外のキャラ」がいたらそこは通れない
+                    var occupant = CharactersManager.Instance.GetCharacter(next);
+                    if (occupant != null && occupant.position != start) continue;
+
+                    visited.Add(next);
+                    q.Enqueue((next, d + 1));
                 }
             }
         }
@@ -106,13 +116,13 @@ public class RangeHighlighter : MonoBehaviour
         queue.Enqueue(start);
         parentMap[start] = start; // スタート地点の親は自分
 
-        Character c = CharactersManager.Instance.GetCharacter(start);
+        Character self = CharactersManager.Instance.GetCharacter(start);
 
         // デフォルトの移動方向（上下左右）
         List<Vector2Int> moveDirs = new List<Vector2Int> {
         Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right
         };
-
+        Character c = self;
         // もし個別の移動パターンが設定されていれば、それを「1歩の方向」として採用
         if (c != null && c.movePattern != null && c.movePattern.offsets.Count > 0)
         {
@@ -136,7 +146,7 @@ public class RangeHighlighter : MonoBehaviour
 
                 // 3. 他のキャラクターが邪魔していないか（目的地ならOK）
                 var occupant = CharactersManager.Instance.GetCharacter(next);
-                if (occupant != null && next != end) continue;
+                if (occupant != null && occupant != self && next != end) continue;
 
                 parentMap[next] = current;
                 queue.Enqueue(next);

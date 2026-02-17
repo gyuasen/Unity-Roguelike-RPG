@@ -218,15 +218,15 @@ public class Mapcreate : MonoBehaviour
             }
         }
     }
-
     void PlaceStairs()
     {
         if (rooms.Count == 0) return;
-
         StairsPos = Vector2Int.RoundToInt(rooms[rooms.Count - 1].center);
+
+        // 修正：階段の場所も「歩ける場所(1)」としてデータを上書き・保持する
+        dungeonData[StairsPos.x, StairsPos.y] = 1;
 
         var cell = new Vector3Int(StairsPos.x, StairsPos.y, 0);
         tilemap.SetTile(cell, stairTile);
     }
-
 }
